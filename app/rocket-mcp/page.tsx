@@ -60,7 +60,8 @@ const jsonLd = {
   "offers": {
     "@type": "Offer",
     "price": "0",
-    "priceCurrency": "USD"
+    "priceCurrency": "USD",
+    "description": "100 free API calls per month. Connects to the CRM you already have; does not include a CRM account."
   },
   "description": "AI-powered CRM automation with 56+ tools for contacts, content, courses, workflows, and marketing. Natural language control over your business.",
   "url": "https://rocketopp.com/rocket-mcp",
@@ -371,7 +372,8 @@ export default function RocketMcpPage() {
                   Free to Start. Scale When Ready.
                 </h2>
                 <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Get 100 free API calls per month. Need more? Book a free consultation and we will
+                  Get 100 free API calls per month. It connects to the CRM you already have and does not
+                  include a CRM account. Need more? Book a free consultation and we will
                   look at what your business actually needs.
                 </p>
                 <Link
@@ -409,7 +411,7 @@ export default function RocketMcpPage() {
                     },
                     {
                       q: "Is Rocket MCP free?",
-                      a: "Yes! Rocket MCP includes 100 free API calls per month. You can upgrade to paid plans for more usage. The npm package itself is open source and free to install."
+                      a: "Yes! Rocket MCP includes 100 free API calls per month. You can upgrade to paid plans for more usage. The npm package itself is open source and free to install. It connects to the CRM you already have; it does not include a CRM account."
                     },
                     {
                       q: "What's the difference between Rocket MCP and other MCP servers?",
