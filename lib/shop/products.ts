@@ -298,7 +298,7 @@ export const PRODUCTS: ShopProduct[] = [
     gradient: 'from-cyan-500 to-blue-500',
     imageUrl: 'https://cdn.gamma.app/zhtpwppn6k9cid3/generated-images/A9XtlQDUGl3zkoS2N3-Yq.png',
     features: [
-      'Connect 54 services (Stripe, Notion, GHL, Slack, GitHub, etc.)',
+      'Connect 54 services (Stripe, Notion, your CRM, Slack, GitHub, etc.)',
       '1,640+ tools available out of the box',
       'Vault-secured credential storage',
       'Custom workflow scripts',
@@ -352,7 +352,7 @@ export const PRODUCTS: ShopProduct[] = [
       'Hand-off + 30-day support',
     ],
     faqs: [
-      { q: 'Can it act on my CRM?', a: 'Yes — full GHL integration including contacts, opportunities, calendar, conversations.' },
+      { q: 'Can it act on my CRM?', a: 'Yes — full CRM integration including contacts, opportunities, calendar, conversations.' },
     ],
     ctaLabel: 'Lock in $4,997 — start onboarding',
     gammaUrl: 'https://gamma.app/docs/qw1emryxz6c7f43',

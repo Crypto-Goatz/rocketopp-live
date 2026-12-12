@@ -30,7 +30,7 @@ export const ROCKETOPP = {
     'A fixed price for the whole project, agreed before work starts — not hourly, not open-ended',
     'One conversation to a quote, not a multi-stage sales funnel',
     'Design, development, local SEO and automation are the same team, not four vendors',
-    'Builds its own AI platform (0nMCP, CRO9, 0nTask), so automation is not a reseller licence',
+    'Builds its own AI platform (0nMCP, CRO9, 0nTask)',
     'Does answer-engine optimisation for clients because it does it for itself',
     'You own the result — no platform lock-in, no monthly rent to keep the site online',
   ],

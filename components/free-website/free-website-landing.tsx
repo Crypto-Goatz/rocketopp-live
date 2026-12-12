@@ -12,8 +12,9 @@ import "./free-website.css"
 
 /**
  * THE WEBSITE OFFER — the page rocketopp.com leads with. Changed by Mike 2026-11-23 (was a no-cost site + a monthly lead tool):
- *   custom-built websites for businesses we feel are a good fit — not cookie-cutter — with three of our patent-pending
- *   tools, including a free CRM for customers and leads. The consultation is free. NO PRICE on this page: the year-end
+ *   custom-built websites for businesses we feel are a good fit — not cookie-cutter. The consultation is free.
+ *   2026-12-12: the website does NOT include a CRM account (owner ruling: a CRM account only on a plan of $97/mo or
+ *   more), so "free CRM" must not come back here, in the JSON-LD, llms.txt or emails. NO PRICE on this page: the year-end
  *   price is revealed only after the form is submitted (components/year-end/year-end-offer.tsx + /api/contact/submit).
  *
  * Design (same day): "high end but approachable… a professional and relaxed feel", with real client sites in animated 3D tilt.
@@ -27,7 +28,7 @@ const SITE = "https://rocketopp.com"
 export const FREE_WEBSITE_FAQ = [
   { question: "What does the website cost?", answer: "Through December 31 we're building websites at one flat year-end price — the lowest we've ever offered. Fill out your details on this page and the price is shown right away. The consultation is free." },
   { question: "Is it a template?", answer: "No. Every site is custom built for that one business — not cookie-cutter, not a template." },
-  { question: "What comes with it?", answer: "Three of our patent-pending tools, including a free CRM for managing your customers and leads. Every call, form and booking from your new website lands somewhere you can act on it." },
+  { question: "What comes with it?", answer: "A website custom built for your business — fast on a phone, set up so people can call or book with you in one tap, and built so customers can find you on Google. It does not include a CRM account." },
   { question: "How do you decide who's a good fit?", answer: "We start with a free consultation. We look at where your business is today and where you want it to go. If we believe a website from us will genuinely help you grow, we take the project on." },
   { question: "Who is this for?", answer: "Small businesses getting off the ground, especially in the service industry — the trades, home services, personal services and local shops that run on calls and appointments." },
   { question: "What do I need to do to start?", answer: "Request a free consultation with the form on this page, or call (878) 888-1230. That's the whole first step." },
@@ -36,7 +37,7 @@ export const FREE_WEBSITE_FAQ = [
 const STEPS = [
   { title: "A free consultation", body: "Tell us about your business — where it is today, who your customers are, and what you want the next year to look like. No pitch, no pressure." },
   { title: "We assess the fit", body: "We look honestly at your situation and goals. If a website from us will make a real difference for you, we take the project on." },
-  { title: "Your custom website", body: "We build a website made for your business alone — not a template — with a free CRM for your customers and leads. A site you're proud to send people to." },
+  { title: "Your custom website", body: "We build a website made for your business alone — not a template. A site you're proud to send people to." },
 ]
 
 const GETS = [
@@ -67,12 +68,12 @@ function OfferSchema({ trade, url }: { trade?: Trade; url: string }) {
         "@id": `${url}#service`,
         name: trade ? `Custom website for ${trade.name.toLowerCase()} businesses` : "Custom website for small service businesses",
         serviceType: "Website design and development",
-        description: "Custom-built websites for small businesses we feel are a good fit — not cookie-cutter, not a template — with three of our patent-pending tools, including a free CRM for managing customers and leads. The consultation is free.",
+        description: "Custom-built websites for small businesses we feel are a good fit — not cookie-cutter, not a template. It does not include a CRM account. The consultation is free.",
         provider: { "@type": "Organization", name: "RocketOpp", url: SITE, telephone: "+1-878-888-1230" },
         areaServed: { "@type": "Country", name: "United States" },
         audience: { "@type": "BusinessAudience", audienceType: trade ? `${trade.name} businesses` : "Small service businesses" },
         // No price in the markup: the year-end price is revealed only after the form is submitted.
-        offers: { "@type": "Offer", name: "Year-end custom website", description: "Custom built for businesses we feel are a good fit, with a free CRM. Available through December 31, 2026.", availabilityEnds: "2026-12-31T23:59:59-05:00", url: `${url}#consultation` },
+        offers: { "@type": "Offer", name: "Year-end custom website", description: "Custom built for businesses we feel are a good fit. Does not include a CRM account. Available through December 31, 2026.", availabilityEnds: "2026-12-31T23:59:59-05:00", url: `${url}#consultation` },
       },
       {
         "@type": "HowTo",
@@ -133,7 +134,6 @@ export function FreeWebsiteLanding({ trade }: { trade?: Trade } = {}) {
                 </div>
                 <ul className="fw-reassure fw-rise fw-rise-4">
                   <li><Check /> Custom, not a template</li>
-                  <li><Check /> Free CRM included</li>
                   <li><Check /> Free consultation</li>
                 </ul>
               </div>
@@ -155,8 +155,7 @@ export function FreeWebsiteLanding({ trade }: { trade?: Trade } = {}) {
               <p className="fw-eyebrow">In short</p>
               <p>
                 <strong>RocketOpp builds custom websites for small service businesses.</strong> Start with a free consultation; if
-                we&rsquo;re a good fit, we build your {who} a website made for your business alone &mdash; not a template. It comes with three of our patent-pending tools, including <strong>a free CRM</strong> for managing
-                your customers and leads.
+                we&rsquo;re a good fit, we build your {who} a website made for your business alone &mdash; not a template.
               </p>
             </div>
           </div>
@@ -219,14 +218,13 @@ export function FreeWebsiteLanding({ trade }: { trade?: Trade } = {}) {
                 <p className="fw-fine">Custom built for your business. Not cookie-cutter, not a template.</p>
               </div>
               <div className="fw-card-ink">
-                <h3 className="fw-serif" style={{ position: "relative" }}>Included with it</h3>
-                <p className="fw-price fw-serif"><b>Free</b><span>CRM</span></p>
-                <p style={{ position: "relative", marginTop: 6, fontWeight: 500 }}>One of three patent-pending tools that come with your website</p>
+                <h3 className="fw-serif" style={{ position: "relative" }}>It starts with</h3>
+                <p className="fw-price fw-serif"><b>Free</b><span>consultation</span></p>
                 <ul className="fw-list" style={{ position: "relative" }}>
-                  <li><UserPlus /><span>Manage your customers and leads &mdash; every call, form and customer in one place</span></li>
-                  <li><CalendarCheck /><span>Manage your appointments</span></li>
+                  <li><UserPlus /><span>Tell us about your business &mdash; where it is today, who your customers are, and what you want the next year to look like</span></li>
+                  <li><CalendarCheck /><span>We look honestly at your situation and goals, and only take on projects where we&rsquo;re confident we can help</span></li>
                 </ul>
-                <p className="fw-fine fw-serif" style={{ position: "relative" }}>Free with your website.</p>
+                <p className="fw-fine fw-serif" style={{ position: "relative" }}>Does not include a CRM account.</p>
               </div>
             </div>
           </div>

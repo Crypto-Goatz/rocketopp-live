@@ -111,13 +111,6 @@ const useCases = [
   },
 ]
 
-const stats = [
-  { value: "10+", label: "Tools Replaced" },
-  { value: "85%", label: "Time Saved" },
-  { value: "3x", label: "Lead Conversion" },
-  { value: "$500+", label: "Monthly Savings" },
-]
-
 const comparisonTools = [
   "HubSpot CRM",
   "Mailchimp",
@@ -157,7 +150,7 @@ export default function RocketClientsPage() {
             <div className="flex flex-wrap gap-4 justify-center">
               <Button size="lg" asChild className="group">
                 <Link href="/contact?service=rocket-clients">
-                  Start Free Trial
+                  Book a demo
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
@@ -165,20 +158,6 @@ export default function RocketClientsPage() {
                 <Link href="#features">See All Features</Link>
               </Button>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Bar */}
-      <section className="py-12 bg-muted/30 border-y border-border">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-primary mb-1">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -283,18 +262,15 @@ export default function RocketClientsPage() {
               <div className="bg-gradient-to-br from-primary/10 to-red-500/10 rounded-2xl p-8 border border-primary/20">
                 <h3 className="text-xl font-bold mb-4">Start Growing Today</h3>
                 <p className="text-muted-foreground mb-6">
-                  Join thousands of businesses using Rocket Clients to streamline operations and accelerate growth.
+                  Book a demo to see Rocket Clients on your own business.
                 </p>
                 <div className="space-y-4">
                   <Button size="lg" className="w-full group" asChild>
                     <Link href="/contact?service=rocket-clients">
-                      Get Started Free
+                      Get started
                       <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   </Button>
-                  <p className="text-xs text-center text-muted-foreground">
-                    14-day free trial. No credit card required.
-                  </p>
                 </div>
               </div>
             </div>
@@ -312,7 +288,7 @@ export default function RocketClientsPage() {
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Button size="lg" asChild>
-                <Link href="/contact?service=rocket-clients">Start Free Trial</Link>
+                <Link href="/contact?service=rocket-clients">Book a demo</Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
                 <Link href="/contact">Schedule a Demo</Link>

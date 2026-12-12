@@ -130,8 +130,8 @@ export default function BookPage() {
             <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6">
               <h2 className="font-bold tracking-tight">Need a website?</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Small service businesses that are a good fit get a custom-built website with a free
-                CRM, at our year-end price through December 31. It starts with this same free consultation.
+                Small service businesses that are a good fit get a custom-built website at our
+                year-end price through December 31. It starts with this same free consultation.
               </p>
               <Link
                 href="/free-website"

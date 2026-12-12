@@ -363,7 +363,6 @@ const ROCKETADD: FamilyMember = {
     { query: 'agency CRM tools', volume: 2100 },
     { query: 'AI course generator CRM', volume: 700 },
     { query: 'CRM workflow builder', volume: 8200 },
-    { query: 'GoHighLevel marketplace', volume: 5500 },
     { query: 'Rocket Plus app', volume: 200 },
   ],
   bluf: 'Modular CRM enhancements that install in your CRM location with one OAuth click. RocketFlow visual workflow builder, AI Course Generator, Focus Flow productivity, API Connections, and 50+ more.',
@@ -403,7 +402,7 @@ const ROCKETADD: FamilyMember = {
   faqs: [
     { question: 'What is Rocket+?', answer: 'A CRM marketplace app providing modular enhancements ("Mods") to your CRM — workflow builders, course generators, focus dashboards, API connectors, and more.' },
     { question: 'How does install work?', answer: 'OAuth — one click. The mod installs into your CRM location, gets a scoped access token, and starts running in seconds.' },
-    { question: 'Which CRMs are supported?', answer: 'CRM platforms supported in our agency stack — including GoHighLevel-style sub-account CRMs that comply with the Marketplace OAuth spec.' },
+    { question: 'Which CRMs are supported?', answer: 'CRM platforms supported in our agency stack — sub-account CRMs that comply with the Marketplace OAuth spec.' },
     { question: 'How are credentials protected?', answer: 'Every access token is encrypted with AES-256-CBC. Tokens are scoped to a single CRM location. Audit log on every API action.' },
     { question: 'Is there a free tier?', answer: 'Yes — the foundational mods (RocketFlow, API Connections) have free tiers with usage limits. Pro tiers unlock AI features and remove limits.' },
     { question: 'Can I build my own mod?', answer: 'Yes. Rocket+ has a developer SDK in beta — your team can ship a private mod for your agency, or list publicly in the marketplace.' },

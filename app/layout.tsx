@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | RocketOpp"
   },
   description:
-    "Custom websites for small service businesses — book a free consultation, and if we're a good fit we custom build your website, with a free CRM for your customers and leads.",
+    "Custom websites for small service businesses — book a free consultation, and if we're a good fit we custom build your website.",
   keywords:
     "website for small business, custom website for service business, website for contractors, website for plumbers, website for HVAC, lead management, appointment booking, RocketOpp",
   authors: [{ name: "RocketOpp", url: "https://rocketopp.com" }],
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     url: "https://rocketopp.com",
     title: "RocketOpp — A Custom Website for Your Service Business",
     description:
-      "Custom-built small business websites with a free CRM. Year-end pricing through December 31.",
+      "Custom-built small business websites. Year-end pricing through December 31.",
     siteName: "RocketOpp",
     images: [
       {

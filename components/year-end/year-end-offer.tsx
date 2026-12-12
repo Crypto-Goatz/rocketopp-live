@@ -8,8 +8,8 @@ import "./year-end.css"
  * THE YEAR-END WEBSITE OFFER (Mike, 2026-11-23). Websites built now through December 31 at one flat year-end price.
  * The price is NOT in this file, the page HTML or any bundle: /api/contact/submit (form "year_end") returns it after a
  * real submit, and only then is it shown. The countdown is to a real deadline (Dec 31, 2026, 23:59 ET). No scarcity
- * numbers, no testimonials. Copy facts: custom built for businesses we feel are a good fit, not cookie-cutter; three
- * patent-pending tools including a free CRM; the consultation is free.
+ * numbers, no testimonials. Copy facts: custom built for businesses we feel are a good fit, not cookie-cutter; no CRM
+ * account included (owner ruling 2026-12-12); the consultation is free.
  */
 
 /** Dec 31, 2026 23:59:59 Eastern (EST, UTC-5). */
@@ -138,7 +138,6 @@ export function YearEndOffer({ id = "consultation", trade }: { id?: string; trad
           <Countdown />
           <ul className="ye-points">
             <li><Check /> Custom built for your business &mdash; not cookie-cutter</li>
-            <li><Check /> Three of our patent-pending tools, including a free CRM for your customers and leads</li>
             <li><Check /> Free consultation, for businesses we feel are a good fit</li>
           </ul>
         </div>

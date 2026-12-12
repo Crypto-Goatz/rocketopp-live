@@ -6,7 +6,7 @@ import { ServicePage } from "@/components/services/service-page"
 const metadataBase: Metadata = {
   title: "Website Development — What's Included & How We Build",
   description:
-    "Custom websites for small service businesses that are a good fit, with a free CRM, after a free consultation. Custom websites built with AI, launched in 2 weeks. Mobile-first, SEO-optimized, conversion-focused. See what's included.",
+    "Custom websites for small service businesses that are a good fit, after a free consultation. Custom websites built with AI, launched in 2 weeks. Mobile-first, SEO-optimized, conversion-focused. See what's included.",
   keywords: [
     "cost for website design",
     "website development pricing",

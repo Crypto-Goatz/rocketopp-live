@@ -161,7 +161,7 @@
 .sv-includes h3 { margin-top: 14px; font-size: 1.12rem; font-weight: 700; letter-spacing: -.01em; }
 .sv-includes p { margin-top: 6px; color: var(--w-muted); line-height: 1.6; font-size: 15px; }
 .sv-offer { margin-top: 28px; display: grid; gap: 1px; border-radius: 22px; overflow: hidden; background: #2a2622; }
-@media (min-width: 800px) { .sv-offer { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 800px) { .sv-offer { grid-template-columns: repeat(2, 1fr); } }
 .sv-offer div { background: var(--ink); color: #fff; padding: 24px; }
 .sv-offer b { display: block; font-family: var(--sv-display), system-ui, sans-serif; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; color: var(--accent-2); }
 .sv-offer span { display: block; margin-top: 6px; color: var(--cream-2); font-size: 14.5px; line-height: 1.5; }

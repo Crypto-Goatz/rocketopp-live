@@ -18,7 +18,7 @@ export const OFFER_PRICE_DISPLAY = '$497'
  * PRICING — single source of truth. Every page, checkout line item and email
  * reads from here so no surface can quote a number the others contradict.
  *
- * BASE — the $497 offer (site built on the CRM/GHL SaaS platform)
+ * BASE — the $497 offer (the site is built on web0n — see INCLUDED below)
  *   $250 at signup  +  $247 at launch  =  $497 build
  *   then $50/month once the site is live
  *
@@ -32,11 +32,16 @@ export const OFFER_PRICE_DISPLAY = '$497'
  * WORDPRESS — a SECONDARY product, added ON TOP of the $497 (never instead of it)
  *   +$125 at signup  +  $125 at launch  =  +$250  →  $747 build total
  *   monthly RISES TO $80 (hosting + AI management). It does NOT stack on the $50:
- *   $80 is the whole monthly, CRM SaaS platform access included.
+ *   $80 is the whole monthly.
  *
- * The monthlies are billed through the CRM's SaaS billing, NOT Stripe. Stripe here
- * only ever collects the one-time build payments — do not add a Stripe
- * subscription for these or clients get billed twice.
+ * NO CRM ACCOUNT (owner ruling 2026-12-12): neither monthly includes a CRM account for a new buyer — a CRM account
+ * comes only with a plan of $97/mo or more. Nothing in this repo creates one for a website buyer; public copy says
+ * "Does not include a CRM account." The owner is deciding these plans.
+ *
+ * WHO BILLS THE MONTHLY: app/api/offer/launch starts it as a Stripe subscription (its BILLING OWNERSHIP note:
+ * "Stripe collects the monthly"). An older note here said the CRM's SaaS billing collected it and
+ * app/api/offer/deposit still tags its session monthly_billed_by 'crm-saas'. One collector only, or clients are
+ * billed twice.
  */
 export const PRICING = {
   base: {
@@ -91,7 +96,6 @@ export const WORDPRESS_OFFER = {
     'Managed hosting, updates and backups',
     'The web0n WordPress plugin (beta) so our AI can edit the site directly',
     'AI management included in the monthly',
-    'CRM platform access included — it is not billed on top',
   ],
 }
 

@@ -53,7 +53,6 @@ const TOPIC_POOL = [
   { topic: 'Custom App Development Cost Guide for 2026', category: 'Business Strategy', keywords: ['app development cost', 'custom app pricing', 'software development cost'] },
 
   // Comparison Posts (High traffic potential)
-  { topic: 'GoHighLevel vs HubSpot: Complete CRM Comparison', category: 'Technology', keywords: ['GoHighLevel vs HubSpot', 'CRM comparison', 'best CRM', 'CRM review'] },
   { topic: 'Top 10 Business Automation Platforms Compared', category: 'Technology', keywords: ['automation platforms', 'business automation tools', 'automation software'] },
   { topic: 'AI Writing Tools Comparison: Which Should You Use?', category: 'AI & Automation', keywords: ['AI writing tools', 'AI content', 'ChatGPT alternatives', 'AI comparison'] },
 

@@ -12,7 +12,7 @@ const SITE = 'https://rocketopp.com'
 
 const TITLE = 'Web Design & Development Near Greensburg, Murrysville & Monroeville PA'
 const DESCRIPTION =
-  'RocketOpp is a web design and development agency serving Greensburg, Murrysville, Monroeville, Delmont, Plum, Irwin, Penn Hills, Trafford, the Norwin area, North Huntingdon and Hempfield PA. Custom websites for small service businesses, with a free CRM — start with a free consultation.'
+  'RocketOpp is a web design and development agency serving Greensburg, Murrysville, Monroeville, Delmont, Plum, Irwin, Penn Hills, Trafford, the Norwin area, North Huntingdon and Hempfield PA. Custom websites for small service businesses — start with a free consultation.'
 
 import { withCro9Meta } from '@/lib/cro9-meta'
 const metadataBase: Metadata = {
@@ -38,11 +38,11 @@ const FAQS = [
   },
   {
     q: 'How much does a website cost in the Greensburg / Pittsburgh east suburbs?',
-    a: 'For small service businesses that are a good fit, we custom build the website — made for that one business, not a template. It starts with a free consultation: we look at where your business is today and what you want the site to do, and decide together whether it is a fit. The website comes with three of our patent-pending tools, including a free CRM for managing your customers and leads.',
+    a: 'For small service businesses that are a good fit, we custom build the website — made for that one business, not a template. It starts with a free consultation: we look at where your business is today and what you want the site to do, and decide together whether it is a fit. The website does not include a CRM account.',
   },
   {
     q: 'Is RocketOpp a web design agency or an AI company?',
-    a: 'Both, and they are connected. RocketOpp is a web design and development agency and the parent company of the 0n ecosystem — the automation and AI platform (0nMCP, CRO9, 0nTask and related products) that we build ourselves. That means the automation we deploy for a local client is our own software, not a reseller licence.',
+    a: 'Both, and they are connected. RocketOpp is a web design and development agency and the parent company of the 0n ecosystem — the automation and AI platform (0nMCP, CRO9, 0nTask and related products) that we build ourselves. That means the automation we deploy for a local client is our own software.',
   },
   {
     q: 'Do you only build websites, or do you handle marketing too?',

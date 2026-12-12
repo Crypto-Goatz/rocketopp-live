@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ trade: st
   if (!t) return {}
   const url = `https://rocketopp.com/free-website/${t.slug}`
   const title = `Custom Website for ${t.name === "HVAC" ? "HVAC Companies" : t.name.replace(/^(.)/, (c) => c.toUpperCase())} | RocketOpp`
-  const description = `A custom website for your ${t.business}, not a template. Year-end pricing through December 31 — fill out your details to reveal the price. Includes a free CRM for your customers and leads.`
+  const description = `A custom website for your ${t.business}, not a template. Year-end pricing through December 31 — fill out your details to reveal the price.`
   return {
     title: { absolute: title },
     description,

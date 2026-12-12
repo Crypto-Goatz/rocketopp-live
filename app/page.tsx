@@ -3,14 +3,14 @@ import { OrganizationSchema, WebsiteSchema, LocalBusinessSchema } from "@/compon
 import { FreeWebsiteLanding } from "@/components/free-website/free-website-landing"
 
 /**
- * THE HOMEPAGE IS THE WEBSITE OFFER (Mike, 2026-10-31; 2026-11-23: custom websites + free CRM, year-end price revealed by form): "we want to simply begin helping small businesses get off the
+ * THE HOMEPAGE IS THE WEBSITE OFFER (Mike, 2026-10-31; 2026-11-23: custom websites, year-end price revealed by form; 2026-12-12: no CRM account in the offer): "we want to simply begin helping small businesses get off the
  * ground, particularly in the service industry." The previous homepage (the AI-agency pitch, the $497 offer video, the stat
  * strips) is in git history before this commit. Metadata is set here, not through withCro9Meta, because the stored CRO9 meta
  * for "/" still describes the old pitch.
  */
 const TITLE = "Custom Small Business Website — Year-End Price | RocketOpp"
 const DESCRIPTION =
-  "Custom-built small business websites — not a template — with a free CRM for your customers and leads. One flat year-end price through December 31, the lowest we've offered. Fill out your details to reveal the price."
+  "Custom-built small business websites — not a template. One flat year-end price through December 31, the lowest we've offered. Fill out your details to reveal the price."
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -28,11 +28,11 @@ export default function HomePage() {
   return (
     <>
       <OrganizationSchema
-        description="Custom websites for small service businesses, with a free CRM for customers and leads."
+        description="Custom websites for small service businesses."
         sameAs={["https://twitter.com/rocketopp", "https://linkedin.com/company/rocketopp", "https://github.com/rocketopp"]}
       />
       <WebsiteSchema description="A custom website for your service business. Book a free consultation." />
-      <LocalBusinessSchema description="Custom websites for small service businesses, with a free CRM for customers and leads." />
+      <LocalBusinessSchema description="Custom websites for small service businesses." />
       <FreeWebsiteLanding />
     </>
   )

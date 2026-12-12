@@ -13,7 +13,6 @@ const metadataBase: Metadata = {
     "CRM implementation 2026",
     "AI lead scoring",
     "automated lead qualification",
-    "GoHighLevel setup",
     "HubSpot setup",
     "Salesforce alternative",
     "small business CRM",

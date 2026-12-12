@@ -220,7 +220,6 @@ export function ServicePage({ slug }: { slug: string }) {
             </ul>
             <div className="sv-offer">
               <div><b>Custom built</b><span>Websites for small service businesses that are a good fit &mdash; not cookie-cutter</span></div>
-              <div><b>Free CRM</b><span>Included with your website — customers and leads in one place</span></div>
               <div><b>Free consultation</b><span>Scope and cost set together, before anything starts</span></div>
             </div>
           </div>

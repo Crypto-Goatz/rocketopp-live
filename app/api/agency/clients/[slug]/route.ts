@@ -97,8 +97,8 @@ function getMockClientData(slug: string) {
         },
         {
           id: 'p2',
-          name: 'Rocket+ (GHL Marketplace App)',
-          description: 'GoHighLevel marketplace app with RocketFlow, AI tools, and automation',
+          name: 'Rocket+ (CRM Marketplace App)',
+          description: 'CRM marketplace app with RocketFlow, AI tools, and automation',
           status: 'active',
           project_type: 'app',
           progress: 90,
@@ -122,7 +122,7 @@ function getMockClientData(slug: string) {
         {
           id: 'i1',
           integration_type: 'ghl',
-          name: 'GoHighLevel CRM',
+          name: 'CRM',
           status: 'connected',
           config: {
             location_id: '6MSqx0trfxgLxeHBJE1k',
@@ -211,7 +211,7 @@ function getMockClientData(slug: string) {
         },
         {
           id: 'p2',
-          name: 'GHL Pipeline Setup',
+          name: 'CRM Pipeline Setup',
           description: 'Sales pipeline configuration and automation workflows',
           status: 'completed',
           project_type: 'automation',
@@ -236,7 +236,7 @@ function getMockClientData(slug: string) {
         {
           id: 'i1',
           integration_type: 'ghl',
-          name: 'GoHighLevel CRM',
+          name: 'CRM',
           status: 'connected',
           config: {
             location_id: 'abk-location',

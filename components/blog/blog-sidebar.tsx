@@ -115,7 +115,7 @@ export default function BlogSidebar({
               Schema, an llms.txt written for AI crawlers, a robots.txt that
               actually allowlists them, and content that leads with the answer —
               the structure this blog keeps arguing for. Custom built for small
-              service businesses that are a good fit, after a free consultation, with a free CRM.
+              service businesses that are a good fit, after a free consultation.
             </p>
 
             <button

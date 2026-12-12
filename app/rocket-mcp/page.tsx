@@ -6,7 +6,7 @@ import Link from "next/link"
 import { withCro9Meta } from '@/lib/cro9-meta'
 const metadataBase: Metadata = {
   title: "Rocket MCP - AI-Powered CRM Automation Server | Model Context Protocol",
-  description: "Rocket MCP (Rocket+ MCP) is the AI-powered workflow orchestration hub. Connect Claude to your CRM with 56+ tools for contacts, courses, content, and marketing automation. Natural language control over Stripe, Shopify, GHL, and more.",
+  description: "Rocket MCP (Rocket+ MCP) is the AI-powered workflow orchestration hub. Connect Claude to your CRM with 56+ tools for contacts, courses, content, and marketing automation. Natural language control over Stripe, Shopify, your CRM, and more.",
   keywords: [
     "rocket mcp",
     "rocket plus mcp",
@@ -15,7 +15,6 @@ const metadataBase: Metadata = {
     "model context protocol",
     "claude mcp",
     "crm mcp",
-    "ghl mcp",
     "workflow automation mcp",
     "ai crm automation",
     "claude desktop mcp",
@@ -185,7 +184,7 @@ export default function RocketMcpPage() {
                         { name: "Stripe", icon: CreditCard },
                         { name: "Shopify", icon: ShoppingCart },
                         { name: "Supabase", icon: Database },
-                        { name: "GHL CRM", icon: Users },
+                        { name: "Your CRM", icon: Users },
                       ].map((service, i) => (
                         <div key={i} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                           <service.icon className="w-5 h-5 text-muted-foreground" />
@@ -406,7 +405,7 @@ export default function RocketMcpPage() {
                     },
                     {
                       q: "What services can Rocket MCP connect to?",
-                      a: "Rocket MCP acts as an orchestration hub connecting to multiple services including your CRM (GHL), Stripe, Shopify, Supabase, Vercel, and more. Workflows can chain actions across all connected services from a single endpoint."
+                      a: "Rocket MCP acts as an orchestration hub connecting to multiple services including your CRM, Stripe, Shopify, Supabase, Vercel, and more. Workflows can chain actions across all connected services from a single endpoint."
                     },
                     {
                       q: "Is Rocket MCP free?",

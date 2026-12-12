@@ -390,7 +390,7 @@ function PersonalizedContent() {
         </section>
       )}
 
-      {/* CRM Trial CTA */}
+      {/* CRM CTA (2026-12-12: no free-trial advertising for the CRM) */}
       <section className="py-20">
         <div className="container px-4">
           <motion.div
@@ -405,14 +405,13 @@ function PersonalizedContent() {
                   <div className="flex-1 text-center md:text-left">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 text-primary text-sm font-medium mb-4">
                       <Rocket className="h-4 w-4" />
-                      Exclusive Offer for {firstName}
+                      For {firstName}
                     </div>
                     <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-                      Try Rocket+CRM Free for 14 Days
+                      See the AI-powered CRM
                     </h3>
                     <p className="text-muted-foreground mb-6">
-                      Experience the same AI-powered CRM that&apos;s helping {displayIndustry} businesses increase their
-                      revenue by 40%. No credit card required.
+                      See how an AI-powered CRM could fit your {displayIndustry} business.
                     </p>
                     <Button
                       size="lg"
@@ -421,7 +420,7 @@ function PersonalizedContent() {
                       asChild
                     >
                       <Link href="/services/ai-crm">
-                        Start Free Trial
+                        Learn more
                         <ArrowRight className="ml-2 h-5 w-5" />
                       </Link>
                     </Button>
