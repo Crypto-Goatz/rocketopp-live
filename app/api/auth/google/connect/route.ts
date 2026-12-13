@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth/session'
+import { newOAuthState } from '@/lib/auth/oauth-state'
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!
 const GOOGLE_REDIRECT_URI = `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/google/connect/callback`
@@ -49,11 +50,11 @@ export async function GET(request: NextRequest) {
     scopes.push(...(SERVICE_SCOPES as any)[service])
   }
 
-  // Store requested services in state for callback
-  const state = Buffer.from(JSON.stringify({
-    userId: session.id,
-    services: requestedServices,
-  })).toString('base64')
+  // State is a random nonce bound to this browser by cookie, plus the requested
+  // services. The user is NOT carried in state: the callback reads the session.
+  const res = NextResponse.redirect('https://accounts.google.com/o/oauth2/v2/auth')
+  const nonce = newOAuthState(res)
+  const state = `${nonce}.${Buffer.from(JSON.stringify(requestedServices)).toString('base64url')}`
 
   const params = new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
@@ -65,7 +66,6 @@ export async function GET(request: NextRequest) {
     state,
   })
 
-  return NextResponse.redirect(
-    `https://accounts.google.com/o/oauth2/v2/auth?${params}`
-  )
+  res.headers.set('Location', `https://accounts.google.com/o/oauth2/v2/auth?${params}`)
+  return res
 }

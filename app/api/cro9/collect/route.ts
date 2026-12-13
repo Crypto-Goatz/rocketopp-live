@@ -41,8 +41,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = (await request.json()) as CollectBody
+    // This collector only ever writes rocketopp.com's own events. The table is
+    // shared with other properties, so the caller does not get to pick site_id.
+    const site_id = 'site_rocketopp'
     const {
-      site_id,
       type,
       visitor_id,
       session_id,

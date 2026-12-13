@@ -26,7 +26,10 @@ function LoginContent() {
 
   // Check if redirect is a product SSO request
   const isProductRedirect = redirectParam && SSO_PRODUCTS[redirectParam]
-  const redirect = isProductRedirect ? "/dashboard" : (redirectParam || "/dashboard")
+  // Same-site paths only: an absolute or protocol-relative ?redirect= would send
+  // a freshly signed-in person to someone else's page.
+  const safeRedirect = redirectParam && /^\/(?![\/\\])/.test(redirectParam) ? redirectParam : null
+  const redirect = isProductRedirect ? "/dashboard" : (safeRedirect || "/dashboard")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

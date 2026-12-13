@@ -12,7 +12,9 @@ const supabase = createClient(
 
 const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads', 'logos')
 const MAX_FILE_SIZE = 2 * 1024 * 1024 // 2MB
-const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml']
+// No SVG: an SVG is a document that can carry script when opened directly.
+const EXT_BY_TYPE: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/webp': 'webp' }
+const ALLOWED_TYPES = Object.keys(EXT_BY_TYPE)
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,7 +37,7 @@ export async function POST(request: NextRequest) {
 
     // Validate file type
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return NextResponse.json({ error: 'Invalid file type. Please upload PNG, JPG, WebP, or SVG' }, { status: 400 })
+      return NextResponse.json({ error: 'Invalid file type. Please upload PNG, JPG or WebP' }, { status: 400 })
     }
 
     // Ensure upload directory exists
@@ -44,7 +46,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate unique filename
-    const ext = file.name.split('.').pop()?.toLowerCase() || 'png'
+    const ext = EXT_BY_TYPE[file.type] || 'png' // from the checked type, never the client's file name
     const timestamp = Date.now()
     const filename = `logo-${session.id}-${timestamp}.${ext}`
     const filepath = path.join(UPLOAD_DIR, filename)

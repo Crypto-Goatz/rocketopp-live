@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
 import { createSession } from '@/lib/auth/session'
+import { checkOAuthState } from '@/lib/auth/oauth-state'
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!
@@ -42,6 +43,13 @@ export async function GET(request: NextRequest) {
     )
   }
 
+  // The flow must have been started by this browser (state cookie == state param).
+  if (!checkOAuthState(request, url.searchParams.get('state'))) {
+    return NextResponse.redirect(
+      new URL('/login?error=invalid_state', process.env.NEXT_PUBLIC_APP_URL!)
+    )
+  }
+
   try {
     // Exchange code for tokens
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -80,6 +88,13 @@ export async function GET(request: NextRequest) {
 
     const googleUser: GoogleUserInfo = await userRes.json()
 
+    // Only an address Google itself has verified can sign anyone in.
+    if (!googleUser.email || googleUser.verified_email !== true) {
+      return NextResponse.redirect(
+        new URL('/login?error=email_not_verified', process.env.NEXT_PUBLIC_APP_URL!)
+      )
+    }
+
     // Check if user exists
     const { data: existingUser } = await supabaseAdmin
       .from('rocketopp_users')
@@ -90,6 +105,20 @@ export async function GET(request: NextRequest) {
     let userId: string
 
     if (existingUser) {
+      // Linking Google to an existing row is only safe when that row's email was
+      // verified. Sign-up does not verify email, so anyone could have registered
+      // this address first with a password they keep; auto-linking would hand
+      // the real owner's Google sign-in to that account.
+      if (existingUser.google_id && existingUser.google_id !== googleUser.id) {
+        return NextResponse.redirect(
+          new URL('/login?error=account_conflict', process.env.NEXT_PUBLIC_APP_URL!)
+        )
+      }
+      if (!existingUser.google_id && existingUser.email_verified !== true) {
+        return NextResponse.redirect(
+          new URL('/login?error=account_exists', process.env.NEXT_PUBLIC_APP_URL!)
+        )
+      }
       // Update existing user with Google info if not already linked
       if (!existingUser.google_id) {
         await supabaseAdmin
@@ -113,6 +142,7 @@ export async function GET(request: NextRequest) {
           google_id: googleUser.id,
           avatar_url: googleUser.picture,
           auth_provider: 'google',
+          email_verified: true, // Google verified it (checked above)
           password_hash: '', // No password for OAuth users
           fuel_credits: 10, // Start with 10 free credits
         })

@@ -63,6 +63,11 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const windowKey = searchParams.get('window') || '24h'
   const windowMs = WINDOWS[windowKey] ?? WINDOWS['24h']
+  // Every anonymous hit used to pull up to 10k rows; one answer per window is
+  // reused for 30 seconds per instance.
+  const cacheKey = windowKey in WINDOWS ? windowKey : '24h'
+  const cached = statsCache.get(cacheKey)
+  if (cached && Date.now() - cached.at < 30_000) return NextResponse.json(cached.body)
   const since = new Date(Date.now() - windowMs).toISOString()
 
   const qs = new URLSearchParams({
@@ -164,7 +169,7 @@ export async function GET(req: NextRequest) {
     visitor_id: r.visitor_id,
   }))
 
-  return NextResponse.json({
+  const body = {
     site_id: SITE_ID,
     window: windowKey,
     since,
@@ -183,5 +188,9 @@ export async function GET(req: NextRequest) {
     country_split,
     event_types,
     recent,
-  })
+  }
+  statsCache.set(cacheKey, { at: Date.now(), body })
+  return NextResponse.json(body)
 }
+
+const statsCache = new Map<string, { at: number; body: unknown }>()

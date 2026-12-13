@@ -29,10 +29,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Create billing portal session
-    const session = await createPortalSession(
-      customerId,
-      returnUrl || `${baseUrl}/account`
-    )
+    // Return only to this site: a same-site path, or a full URL on our own origin.
+    let safeReturn = `${baseUrl}/account`
+    if (typeof returnUrl === 'string') {
+      if (/^\/(?![\/\\])/.test(returnUrl)) safeReturn = `${baseUrl}${returnUrl}`
+      else {
+        try { if (new URL(returnUrl).origin === new URL(baseUrl).origin) safeReturn = returnUrl } catch { /* keep default */ }
+      }
+    }
+    const session = await createPortalSession(customerId, safeReturn)
 
     return NextResponse.json({ url: session.url })
   } catch (error) {

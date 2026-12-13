@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { getSession } from '@/lib/auth/session'
+import { checkOAuthState } from '@/lib/auth/oauth-state'
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!
@@ -33,11 +35,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Decode state
-    const stateData = JSON.parse(Buffer.from(state, 'base64').toString())
-    const { userId, services } = stateData
+    // The account is the signed-in session, never a value from the URL; and the
+    // flow must have started in this browser (nonce cookie == state nonce).
+    const session = await getSession()
+    const [nonce, servicesPart] = state.split('.', 2)
+    const userId = session?.id
+    let services: string[] = []
+    try { services = JSON.parse(Buffer.from(servicesPart || '', 'base64url').toString()) } catch { services = [] }
+    if (!Array.isArray(services)) services = []
 
-    if (!userId) {
+    if (!userId || !checkOAuthState(request, nonce)) {
       return NextResponse.redirect(
         new URL('/?google=error=invalid_state', process.env.NEXT_PUBLIC_APP_URL!)
       )

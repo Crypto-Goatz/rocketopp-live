@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       .from('support_tickets')
       .insert({
         user_id: session.id,
-        user_email: validated.user_email,
+        user_email: session.email || validated.user_email, // the signed-in account, not a typed address
         user_name: validated.user_name,
         category: validated.category,
         subject: validated.subject,
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
 
     // Send to CRM for tracking
     await sendToGHLWebhook({
-      email: validated.user_email,
+      email: session.email || validated.user_email,
       fullName: validated.user_name || undefined,
       source: WebhookSources.SUPPORT,
       formName: 'Support Ticket',
