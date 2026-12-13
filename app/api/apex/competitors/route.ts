@@ -9,6 +9,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = 'nodejs'
 export const maxDuration = 25
@@ -30,6 +31,8 @@ interface Body {
   zipCode?: string
   industry?: string
 }
+
+type PlaceResult = { name?: string; rating?: number; user_ratings_total?: number }
 
 interface Competitor {
   name: string
@@ -71,10 +74,23 @@ async function textSearchFallback(key: string, zip: string, keyword: string) {
     .slice(0, 8)
 }
 
+// Same zip + industry within a few hours returns the same answer without paying
+// Google again. Per instance only; BotID is what stops scripted loops.
+const CACHE_MS = 6 * 60 * 60 * 1000
+const cache = new Map<string, { at: number; raw: PlaceResult[] }>()
+
 export async function POST(req: NextRequest) {
+  // Every call here is billed by Google (Geocoding + Places), so scripts are refused.
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const apiKey = process.env.GOOGLE_PLACES_API_KEY || ''
   const body = await req.json().catch(() => ({})) as Body
-  const { companyName = '', zipCode = '', industry = '' } = body
+  const companyName = String(body.companyName || '').slice(0, 120)
+  const zipCode = String(body.zipCode || '').trim()
+  const industry = String(body.industry || '').slice(0, 60)
+  if (zipCode && !/^\d{5}(-\d{4})?$/.test(zipCode)) {
+    return NextResponse.json({ ok: false, error: 'invalid_zip' }, { status: 400 })
+  }
 
   if (!apiKey) {
     // Return a minimal structure so the UI still proceeds.
@@ -82,10 +98,18 @@ export async function POST(req: NextRequest) {
   }
 
   const keyword = INDUSTRY_KEYWORD[industry] || industry || 'business'
-  const loc = zipCode ? await geocodeZip(apiKey, zipCode) : null
-
-  let raw = loc ? await nearbySearch(apiKey, loc, keyword) : []
-  if (raw.length === 0) raw = await textSearchFallback(apiKey, zipCode, keyword)
+  const cacheKey = `${zipCode}|${keyword.toLowerCase()}`
+  const hit = cache.get(cacheKey)
+  let raw: PlaceResult[]
+  if (hit && Date.now() - hit.at < CACHE_MS) {
+    raw = hit.raw
+  } else {
+    const loc = zipCode ? await geocodeZip(apiKey, zipCode) : null
+    raw = loc ? await nearbySearch(apiKey, loc, keyword) : []
+    if (raw.length === 0) raw = await textSearchFallback(apiKey, zipCode, keyword)
+    if (cache.size > 500) cache.clear()
+    cache.set(cacheKey, { at: Date.now(), raw })
+  }
 
   const you: Competitor = { name: companyName || 'Your business', rating: 0, userRatingsTotal: 0, isPlayer: true }
   const others: Competitor[] = raw

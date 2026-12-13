@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { notifyFormSubmission, FormSources } from "@/lib/crm/notify"
+import { rejectBots } from '@/lib/security/bot'
 
 interface RequestAppForm {
   firstName: string
@@ -14,6 +15,8 @@ interface RequestAppForm {
 }
 
 export async function POST(request: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   try {
     const body: RequestAppForm = await request.json()
 

@@ -21,6 +21,9 @@ import { notifyFormSubmission } from '@/lib/crm/notify'
 import { waitUntil } from '@vercel/functions'
 import { createClient } from '@supabase/supabase-js'
 import { buildReportPdf, uploadPdfToCrm } from '@/lib/ai-readiness/pdf'
+import { rejectBots } from '@/lib/security/bot'
+import { escapeHtml } from '@/lib/security/html'
+import { scoreSpam } from '@/lib/crm/spam'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -163,7 +166,8 @@ async function upsertCrmContact(email: string, domain: string, pit: string): Pro
   const exact = (sd?.contacts || []).find(
     (c: { email?: string }) => (c.email || '').toLowerCase() === email.toLowerCase(),
   )
-  return exact?.id || sd?.contacts?.[0]?.id || null
+  // Exact email match only — never a fuzzy search hit, which can be someone else.
+  return exact?.id || null
 }
 
 async function tagAndStamp(
@@ -250,7 +254,7 @@ async function sendReportEmail(
     // Fallback: barebones thank-you
     const link = `${APP_URL}/ai-readiness/${scanId}`
     const html = emailShell(
-      `<p>Your AI Readiness report for <strong style="color:#fff;">${domain}</strong> is being generated right now.</p>` +
+      `<p>Your AI Readiness report for <strong style="color:#fff;">${escapeHtml(domain)}</strong> is being generated right now.</p>` +
         `<p>It'll appear at <a href="${link}" style="color:#ff8a35;">${link}</a> in the next minute.</p>` +
         `<p>— Mike Mento, Founder, RocketOpp</p>`,
     )
@@ -279,19 +283,19 @@ async function sendReportEmail(
   const prioritiesHtml = report.priorities
     .map(
       (p, i) =>
-        `<li style="margin:10px 0;"><strong style="color:#fff;">${i + 1}. ${p.title}</strong><br/><span style="color:#a8a8b0;font-size:14px;">${p.why}</span></li>`,
+        `<li style="margin:10px 0;"><strong style="color:#fff;">${i + 1}. ${escapeHtml(p.title)}</strong><br/><span style="color:#a8a8b0;font-size:14px;">${escapeHtml(p.why)}</span></li>`,
     )
     .join('')
 
   const inner = [
-    `<p>Your AI Readiness scan for <strong style="color:#fff;">${domain}</strong> is in.</p>`,
+    `<p>Your AI Readiness scan for <strong style="color:#fff;">${escapeHtml(domain)}</strong> is in.</p>`,
     `<table role="presentation" style="width:100%;margin:20px 0;border-collapse:collapse;">`,
     `  <tr><td style="background:#0a0a0f;border:2px solid ${gradeColor};border-radius:14px;padding:24px;text-align:center;">`,
     `    <div style="font-size:64px;font-weight:900;color:${gradeColor};line-height:1;letter-spacing:-2px;">${report.score}</div>`,
     `    <div style="font-size:11px;color:#a8a8b0;text-transform:uppercase;letter-spacing:0.2em;margin-top:6px;">/ 100</div>`,
     `  </td></tr>`,
     `</table>`,
-    `<p style="font-size:15px;color:#e8e8ed;margin:18px 0;">${report.summary}</p>`,
+    `<p style="font-size:15px;color:#e8e8ed;margin:18px 0;">${escapeHtml(report.summary)}</p>`,
     `<h3 style="color:#fff;font-size:16px;margin:24px 0 8px;">Top priorities to fix</h3>`,
     `<ol style="padding-left:0;list-style:none;">${prioritiesHtml}</ol>`,
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0;">`,
@@ -389,18 +393,37 @@ async function backgroundFulfill(
   await sendReportEmail(contactId, domain, scanId, report, pit, pdfUrl)
 }
 
+const EMAIL_RE = /^[^\s@<>"']{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i
+const HOST_RE = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/
+
 export async function POST(req: NextRequest) {
+  // A report email goes to the address given, so scripts are refused (BotID; the
+  // path is listed in instrumentation-client.ts).
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   try {
     const body = await req.json()
     const email = String(body.email || '').trim().toLowerCase()
-    const rawDomain = String(body.domain || '').trim()
-    const domain = rawDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    const rawDomain = String(body.domain || '').trim().toLowerCase()
+    // Hostname only: no scheme, path, query or port. Anything else is refused,
+    // so the value is safe in the prompt, the subject and the HTML.
+    const domain = rawDomain.replace(/^https?:\/\//, '').split(/[/?#:]/)[0].replace(/\.$/, '')
 
     if (!email || !domain) {
       return NextResponse.json(
         { error: 'email and domain are required' },
         { status: 400 },
       )
+    }
+    if (!EMAIL_RE.test(email) || !HOST_RE.test(domain)) {
+      return NextResponse.json({ error: 'Enter a valid email and website address' }, { status: 400 })
+    }
+    // Same spam gate as every other form. A blocked request gets no report, no
+    // CRM contact and no email.
+    const verdict = scoreSpam({ email })
+    if (verdict.spam) {
+      console.warn(`[ai-readiness] blocked spam (score ${verdict.score}): ${verdict.reasons.join(', ')}`)
+      return NextResponse.json({ error: 'Could not accept this request' }, { status: 400 })
     }
 
     const supabase = admin()

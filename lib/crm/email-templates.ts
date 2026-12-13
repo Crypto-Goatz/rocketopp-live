@@ -5,6 +5,7 @@
 // Shell is inbox-safe (light bg, inline-styles only, 600px wide).
 // ============================================================
 
+import { escapeHtml } from '@/lib/security/html'
 export type FormKind =
   | 'contact'
   | 'support'
@@ -92,7 +93,7 @@ function greeting(firstName?: string): string {
 
 function tplContact(ctx: TemplateContext): TemplateContent {
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p>Thanks for reaching out — your message landed with me directly, and I'll be the one replying.</p>
     <p>Most people hear back <strong>within 24 hours</strong> (business days). If it's urgent, just reply to this email and I'll bump it to the top.</p>
     <p>While you're waiting, here's a quick read on how we work and what you can expect:</p>
@@ -112,10 +113,10 @@ function tplContact(ctx: TemplateContext): TemplateContent {
 
 function tplSupport(ctx: TemplateContext): TemplateContent {
   const ticketLine = ctx.ticketId
-    ? `Your ticket ID is <strong>#${ctx.ticketId}</strong> — reference it in any follow-up.`
+    ? `Your ticket ID is <strong>#${escapeHtml(ctx.ticketId)}</strong> — reference it in any follow-up.`
     : `I'll track your ticket from my side and follow up directly.`
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p>Support ticket received. ${ticketLine}</p>
     <p>For anything blocking your day-to-day, expect a first response <strong>within 2 business hours</strong>. For general questions, within 24 hours.</p>
     <p>If the situation changes or something else breaks, just reply to this email — it keeps everything on one thread.</p>
@@ -135,7 +136,7 @@ function tplSupport(ctx: TemplateContext): TemplateContent {
 
 function tplGeneral(ctx: TemplateContext): TemplateContent {
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p>Appreciate you taking the time to reach out. I got your note and I'll personally follow up shortly.</p>
     <p>If you came here looking for:</p>
     <ul style="padding-left:20px;margin:12px 0;">
@@ -158,7 +159,7 @@ function tplGeneral(ctx: TemplateContext): TemplateContent {
 
 function tplRequestApp(ctx: TemplateContext): TemplateContent {
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p>Your app request is in, and I've already started reviewing it.</p>
     <p><strong>Here's exactly what happens next:</strong></p>
     <ol style="padding-left:20px;margin:12px 0;line-height:1.9;">
@@ -183,7 +184,7 @@ function tplRequestApp(ctx: TemplateContext): TemplateContent {
 
 function tplPitchIdea(ctx: TemplateContext): TemplateContent {
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p>Your idea landed — and it's safe here. We don't discuss what's in your brief with anyone until an NDA is in place.</p>
     <p><strong>The process from here:</strong></p>
     <ol style="padding-left:20px;margin:12px 0;line-height:1.9;">
@@ -209,7 +210,7 @@ function tplPitchIdea(ctx: TemplateContext): TemplateContent {
 
 function tplAssessment(ctx: TemplateContext): TemplateContent {
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p>Your AI Assessment is <strong>queued and running now</strong>. You'll get your personalized competitive blueprint delivered by email within the next <strong>24-48 hours</strong>.</p>
     <p><strong>What's in the blueprint:</strong></p>
     <ul style="padding-left:20px;margin:12px 0;line-height:1.9;">
@@ -245,7 +246,7 @@ function tplAssessment(ctx: TemplateContext): TemplateContent {
 function tplWebsiteOffer(ctx: TemplateContext): TemplateContent {
   const start = 'https://rocketopp.com/497-website/start'
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p>You just applied for the <strong>$497 website</strong> &mdash; the one we design and build for you,
     then hand over so you can edit it yourself. Application received, and you&rsquo;re in.</p>
     <p>Quick recap of exactly what you signed up for, so nothing is a surprise:</p>
@@ -342,10 +343,10 @@ export function offerLaunchEmail(
   const site = ctx.siteUrl ? ctx.siteUrl.replace(/^https?:\/\//, '') : null
 
   const body = `
-    <p>${greeting(ctx.firstName)}</p>
+    <p>${escapeHtml(greeting(ctx.firstName))}</p>
     <p><strong>Your site is live.</strong>${
       site
-        ? ` You can see it at <a href="https://${site}" style="color:${ORANGE};text-decoration:none;font-weight:600;">${site}</a>.`
+        ? ` You can see it at <a href="https://${escapeHtml(site)}" style="color:${ORANGE};text-decoration:none;font-weight:600;">${escapeHtml(site)}</a>.`
         : ''
     }</p>
     <p>That means one last step, exactly as we said at the start:</p>
@@ -420,7 +421,7 @@ mike@rocketopp.com`,
 export function offerPromoEmail(ctx: TemplateContext = {}): TemplateContent {
   const offer = 'https://rocketopp.com/497-website'
   const body = `
-    <p>Hi${ctx.firstName ? ' ' + ctx.firstName : ''}, this is Mike with RocketOpp.</p>
+    <p>Hi${ctx.firstName ? ' ' + escapeHtml(ctx.firstName) : ''}, this is Mike with RocketOpp.</p>
 
     <p>You may know me from LinkedIn, from connecting with one of our apps, or you may
     already be a client. Either way &mdash; I hope I&rsquo;m catching you at a good time.</p>

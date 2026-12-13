@@ -16,6 +16,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { askAIForJson } from '@/lib/ai-call'
 import { PRODUCTS } from '@/lib/store/products'
 import { slugsForIssues, getIssue, RECOMMEND_DISCOUNT_PCT } from '@/lib/recommend/issue-map'
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = 'nodejs'
 
@@ -29,6 +30,8 @@ interface AIShape {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   try {
     const body = (await req.json()) as Body
     const issueIds = (body.issueIds || []).filter(Boolean)

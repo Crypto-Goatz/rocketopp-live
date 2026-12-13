@@ -15,6 +15,7 @@ import type {
   Host,
   TestCategory,
 } from './types'
+import { publicFetch } from '@/lib/security/public-url'
 
 const UA = 'CRO9-Audit/1.0 (+https://rocketopp.com)'
 const TIMEOUT_MS = 6000
@@ -28,9 +29,8 @@ async function fetchHead(
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
   try {
-    const res = await fetch(url, {
+    const res = await publicFetch(url, {
       method: 'GET',
-      redirect: 'follow',
       headers: { 'User-Agent': UA, ...(init.headers || {}) },
       signal: ctrl.signal,
     })
@@ -51,9 +51,8 @@ async function fetchText(url: string, max = 200_000): Promise<{
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
   try {
-    const res = await fetch(url, {
+    const res = await publicFetch(url, {
       method: 'GET',
-      redirect: 'follow',
       headers: { 'User-Agent': UA },
       signal: ctrl.signal,
     })
@@ -237,7 +236,7 @@ async function phase3Headers(url: string): Promise<Phase3Out> {
   try {
     const ctrl = new AbortController()
     const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
-    const pre = await fetch(url, {
+    const pre = await publicFetch(url, {
       method: 'OPTIONS',
       headers: {
         'User-Agent': UA,

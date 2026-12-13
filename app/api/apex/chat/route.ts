@@ -13,6 +13,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { APEX_SYSTEM_PROMPT } from '@/lib/apex/prompt'
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -23,6 +24,8 @@ const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b'
 interface ChatMessage { role: 'user' | 'assistant'; content: string }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'groq_not_configured' }, { status: 500 })
 

@@ -50,8 +50,8 @@ export async function POST(request: NextRequest) {
       source: body.source || FormSources.GENERAL,
       formName: body.formName || "General Inquiry",
       pageUrl: body.pageUrl || "https://rocketopp.com",
-      tags: body.tags || ["Website Lead"],
-      customFields: body.customFields,
+      tags: cleanTags(body.tags) || ["Website Lead"],
+      customFields: cleanCustomFields(body.customFields),
     })
 
     console.log("[Leads API] notify result:", {
@@ -89,4 +89,23 @@ export async function OPTIONS() {
       "Access-Control-Allow-Headers": "Content-Type",
     },
   })
+}
+
+/** Caller-supplied CRM tags: strings only, a few, short. */
+function cleanTags(v: unknown): string[] | undefined {
+  if (!Array.isArray(v)) return undefined
+  const out = v.filter((t): t is string => typeof t === "string" && t.trim().length > 0).map((t) => t.trim().slice(0, 60)).slice(0, 8)
+  return out.length ? out : undefined
+}
+
+/** Caller-supplied custom fields: flat scalars only, a dozen at most, bounded size. */
+function cleanCustomFields(v: unknown): Record<string, string | number | boolean> | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined
+  const out: Record<string, string | number | boolean> = {}
+  for (const [k, val] of Object.entries(v as Record<string, unknown>).slice(0, 12)) {
+    if (!/^[A-Za-z0-9_ .-]{1,60}$/.test(k)) continue
+    if (typeof val === "string") out[k] = val.slice(0, 500)
+    else if (typeof val === "number" || typeof val === "boolean") out[k] = val
+  }
+  return Object.keys(out).length ? out : undefined
 }

@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/db/supabase";
 import { notifyFormSubmission } from "@/lib/crm/notify";
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = "nodejs";
 
 // Public lead capture from Nova-built contact blocks.
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const b = await req.json().catch(() => ({}));
   if (b?.email) {
     await supabaseAdmin.from("hq_leads").insert({

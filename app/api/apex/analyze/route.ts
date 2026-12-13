@@ -12,6 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -45,6 +46,8 @@ interface Body {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'groq_not_configured' }, { status: 500 })
 

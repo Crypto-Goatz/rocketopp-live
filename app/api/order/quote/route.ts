@@ -13,6 +13,7 @@ import {
 } from '@/lib/order/services-catalog'
 import { calculateQuote } from '@/lib/order/order-store'
 import type { SelectedService, OrderContact } from '@/lib/order/order-store'
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = 'nodejs'
 
@@ -24,6 +25,8 @@ interface Body {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   try {
     const body = (await req.json()) as Body
     const apiKey = process.env.GROQ_API_KEY
@@ -103,9 +106,11 @@ Tone: direct, confident, no fluff. Skip preamble. Use markdown bold for section 
 
     if (!res.ok) {
       const errText = await res.text()
+      // The provider's own words go to the log; the visitor gets a plain message.
+      console.error(`[order/quote] Groq ${res.status}: ${errText.slice(0, 500)}`)
       return NextResponse.json(
-        { error: `Groq ${res.status}: ${errText.slice(0, 300)}` },
-        { status: 500 },
+        { error: 'The brief could not be generated right now. Please try again.' },
+        { status: 502 },
       )
     }
 
@@ -118,6 +123,6 @@ Tone: direct, confident, no fluff. Skip preamble. Use markdown bold for section 
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'unknown'
     console.error('[order/quote] error:', msg)
-    return NextResponse.json({ error: msg }, { status: 500 })
+    return NextResponse.json({ error: 'The brief could not be generated right now. Please try again.' }, { status: 500 })
   }
 }

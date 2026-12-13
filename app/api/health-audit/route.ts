@@ -13,6 +13,8 @@ import { runAudit } from '@/lib/audit/runner'
 import { renderAuditEmail } from '@/lib/audit/report'
 import { notifyFormSubmission, FormSources } from '@/lib/crm/notify'
 import type { TestCategory } from '@/lib/audit/types'
+import { rejectBots } from '@/lib/security/bot'
+import { assertPublicUrl } from '@/lib/security/public-url'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -58,6 +60,8 @@ async function sendReport(toEmail: string, contactId: string, subject: string, h
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   let body: any
   try { body = await req.json() } catch { return NextResponse.json({ error: 'invalid json' }, { status: 400 }) }
 
@@ -66,6 +70,14 @@ export async function POST(req: NextRequest) {
   if (!url || typeof url !== 'string') return NextResponse.json({ error: 'url is required' }, { status: 400 })
   if (!email || typeof email !== 'string' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
     return NextResponse.json({ error: 'valid email is required' }, { status: 400 })
+
+  // The audit fetches and connects to this host from our server, so it must be
+  // a public internet address (not localhost, a private range or cloud metadata).
+  try {
+    await assertPublicUrl(/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`)
+  } catch {
+    return NextResponse.json({ error: 'Enter a public website address' }, { status: 400 })
+  }
 
   const cats: TestCategory[] = Array.isArray(categories) ? categories.filter((c): c is TestCategory => [
     'infrastructure', 'tls', 'headers', 'stack', 'paths', 'assets',
@@ -87,6 +99,10 @@ export async function POST(req: NextRequest) {
       requested_categories: cats.join(', ') || 'all',
     },
   })
+
+  // A submission the spam gate flagged is stored and logged, but gets no audit
+  // and no emailed report.
+  if (notifyResult.spam) return NextResponse.json({ ok: true })
 
   // Run the audit + send the report in the background after response
   after(async () => {

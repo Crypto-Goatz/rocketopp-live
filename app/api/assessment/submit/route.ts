@@ -7,8 +7,11 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { notifyFormSubmission, FormSources } from '@/lib/crm/notify'
+import { rejectBots } from '@/lib/security/bot'
 
 export async function POST(request: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   console.log('[Assessment Submit] Received submission request')
 
   try {

@@ -7,8 +7,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { askAI } from '@/lib/ai-call'
 import { SYSTEM_INSTRUCTION } from '@/lib/assessment/constants'
+import { rejectBots } from '@/lib/security/bot'
 
 export async function POST(request: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   console.log('[Assessment Chat] Processing chat request')
 
   try {
@@ -19,6 +22,16 @@ export async function POST(request: NextRequest) {
         { error: 'Messages array is required' },
         { status: 400 }
       )
+    }
+    // A real assessment is a few dozen short turns. Anything far bigger is someone
+    // using this as a free general-purpose model.
+    const contextSize = context ? JSON.stringify(context).length : 0
+    const tooBig =
+      messages.length > 60 ||
+      contextSize > 8000 ||
+      messages.some((m: { content?: unknown }) => typeof m?.content !== 'string' || m.content.length > 4000)
+    if (tooBig) {
+      return NextResponse.json({ error: 'Conversation too long' }, { status: 413 })
     }
 
     // Build the system prompt + serialized history into a single prompt.

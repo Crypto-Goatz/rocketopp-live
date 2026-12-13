@@ -9,6 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { notifyFormSubmission } from '@/lib/crm/notify'
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = 'nodejs'
 
@@ -29,6 +30,8 @@ interface Body {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const body = await req.json().catch(() => ({})) as Body
   if (!body.email || !body.name) {
     return NextResponse.json({ error: 'name_and_email_required' }, { status: 400 })
@@ -52,27 +55,28 @@ export async function POST(req: NextRequest) {
     intent:        'price_lock',
   }
 
-  const [hook, result] = await Promise.all([
-    fetch(WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(15_000),
-    }).then((r) => r.ok).catch((err) => { console.error('[onboarding/lock-in] webhook failed:', err); return false }),
-    notifyFormSubmission({
-      email: body.email,
-      fullName: body.name,
-      phone: body.phone || undefined,
-      message: body.notes || undefined,
-      service: body.productName || body.productSlug,
-      source: 'rocketopp-onboarding-lock-in',
-      formName: `Onboarding Lock-In — ${body.productName || body.productSlug}`,
-      pageUrl: req.headers.get('referer') || `https://rocketopp.com/onboarding/${body.productSlug}`,
-      tags: ['Website Lead', 'Onboarding Lock-In', `product:${body.productSlug}`],
-      extras: { product: body.productName || body.productSlug, price: body.priceLabel || '', recurring: body.recurring || '' },
-      userAgent: req.headers.get('user-agent'),
-    }),
-  ])
+  // Shared path first (spam gate, store, CRM contact, email Mike); the legacy
+  // workflow webhook fires only for submissions that gate passed.
+  const result = await notifyFormSubmission({
+    email: body.email,
+    fullName: body.name,
+    phone: body.phone || undefined,
+    message: body.notes || undefined,
+    service: body.productName || body.productSlug,
+    source: 'rocketopp-onboarding-lock-in',
+    formName: `Onboarding Lock-In — ${body.productName || body.productSlug}`,
+    pageUrl: req.headers.get('referer') || `https://rocketopp.com/onboarding/${body.productSlug}`,
+    tags: ['Website Lead', 'Onboarding Lock-In', `product:${body.productSlug}`],
+    extras: { product: body.productName || body.productSlug, price: body.priceLabel || '', recurring: body.recurring || '' },
+    userAgent: req.headers.get('user-agent'),
+  })
+  if (result.spam) return NextResponse.json({ ok: true })
+  const hook = await fetch(WEBHOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15_000),
+  }).then((r) => r.ok).catch((err) => { console.error('[onboarding/lock-in] webhook failed:', err); return false })
   if (!hook && !result.received) {
     return NextResponse.json({ ok: false, error: "We couldn't save your request" }, { status: 502 })
   }

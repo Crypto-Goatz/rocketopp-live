@@ -9,6 +9,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { notifyFormSubmission } from '@/lib/crm/notify'
+import { rejectBots } from '@/lib/security/bot'
+import { scoreSpam } from '@/lib/crm/spam'
 
 export const runtime = 'nodejs'
 export const maxDuration = 20
@@ -32,6 +34,8 @@ interface Body {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const body = await req.json().catch(() => ({})) as Body
   if (!body.email && !body.name) {
     return NextResponse.json({ error: 'name_or_email_required' }, { status: 400 })
@@ -54,13 +58,6 @@ export async function POST(req: NextRequest) {
     submitted_at:         new Date().toISOString(),
   }
 
-  const hookP = fetch(WEBHOOK, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(15_000),
-  }).then((r) => r.ok).catch((err) => { console.error('[apex/lead] webhook failed:', err); return false })
-
   // The shared path needs an email to key the CRM contact (estate rule: email is the identity).
   const result = body.email
     ? await notifyFormSubmission({
@@ -79,7 +76,17 @@ export async function POST(req: NextRequest) {
         userAgent: req.headers.get('user-agent'),
       })
     : null
-  const hook = await hookP
+  // The legacy workflow webhook fires only for submissions the spam gate passed.
+  const isSpam = result ? result.spam === true : scoreSpam({ fullName: body.name || undefined }).spam
+  const hook = isSpam
+    ? false
+    : await fetch(WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15_000),
+      }).then((r) => r.ok).catch((err) => { console.error('[apex/lead] webhook failed:', err); return false })
+  if (isSpam) return NextResponse.json({ ok: true })
   if (!hook && !result?.received) {
     return NextResponse.json({ ok: false, error: "We couldn't save your details" }, { status: 502 })
   }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { notifyFormSubmission, FormSources } from "@/lib/crm/notify"
+import { rejectBots } from '@/lib/security/bot'
 
 interface PitchIdeaForm {
   firstName: string
@@ -15,6 +16,8 @@ interface PitchIdeaForm {
 }
 
 export async function POST(request: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   try {
     const body: PitchIdeaForm = await request.json()
 

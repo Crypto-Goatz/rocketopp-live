@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getHqUser } from "@/lib/hq/gate";
 import { TEMPLATES, templateById, DEFAULT_THEME, FONTS, type HqTheme, type FontKey } from "@/lib/hq/theme";
+import { publicFetch } from '@/lib/security/public-url'
 
 export const runtime = "nodejs";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
 
   let html = "";
   try {
-    const r = await fetch(url, { headers: { "User-Agent": "rocketopp-HQ/1.0" }, signal: AbortSignal.timeout(12000) });
+    const r = await publicFetch(url, { headers: { "User-Agent": "rocketopp-HQ/1.0" }, signal: AbortSignal.timeout(12000) });
     html = (await r.text()).slice(0, 200000);
   } catch { return NextResponse.json({ error: "Could not reach that site." }, { status: 502 }); }
   const sig = signals(html);

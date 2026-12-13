@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { sanitizeStoredHtml, safeHref, jsonForScript } from '@/lib/security/html'
 import {
   ArrowLeft,
   Clock,
@@ -183,7 +184,9 @@ function formatViews(views: number): string {
 
 // Enhanced markdown to HTML converter with premium styling
 function renderMarkdown(content: string): string {
-  return content
+  // Stored bodies mix markdown with a few plain tags. Anything that is not one of
+  // those tags is escaped first, so a post body can never carry script or handlers.
+  return sanitizeStoredHtml(content)
     // Code blocks
     .replace(/```(\w+)?\n([\s\S]*?)```/gm, '<pre class="bg-zinc-900 rounded-xl p-4 my-6 overflow-x-auto border border-white/5"><code class="text-sm text-zinc-300 font-mono">$2</code></pre>')
     // Inline code
@@ -206,7 +209,12 @@ function renderMarkdown(content: string): string {
     // Ordered lists
     .replace(/^\d+\. (.*$)/gim, '<li class="flex items-start gap-3 mb-3 text-zinc-300"><span class="text-orange-400 font-semibold">$1</span></li>')
     // Links
-    .replace(/\[([^\]]+)\]\(([^\)]+)\)/g, '<a href="$2" class="text-orange-400 hover:text-orange-300 underline decoration-orange-500/30 hover:decoration-orange-400 transition-colors" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^\)]+)\)/g, (_m: string, text: string, url: string) => {
+      const href = safeHref(url)
+      return href
+        ? `<a href="${href}" class="text-orange-400 hover:text-orange-300 underline decoration-orange-500/30 hover:decoration-orange-400 transition-colors" target="_blank" rel="noopener">${text}</a>`
+        : text
+    })
     // Paragraphs (handle newlines)
     .split('\n\n')
     .map(para => {
@@ -280,7 +288,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: jsonForScript(schema) }}
       />
 
       <div className="min-h-screen bg-[#0A0A0A]">
