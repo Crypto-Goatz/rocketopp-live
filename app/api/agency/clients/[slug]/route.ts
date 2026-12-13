@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireStaff } from '@/lib/security/staff'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -10,6 +11,8 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   const { slug } = await params
 
   try {
@@ -35,7 +38,8 @@ export async function GET(
     // Fetch integrations
     const { data: integrations } = await supabase
       .from('agency_integrations')
-      .select('*')
+      // Never the key columns (ghl_agency_pit, ghl_location_pit, rocket_mcp_key).
+      .select('id, client_id, company_id, integration_type, name, status, config, last_sync_at, error_message, created_at, updated_at')
       .eq('client_id', client.id)
       .order('integration_type')
 

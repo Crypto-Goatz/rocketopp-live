@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateAnalyticsReport } from '@/lib/analytics/clients'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { requireStaff } from '@/lib/security/staff'
 
 export async function GET(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   const url = new URL(request.url)
   const range = url.searchParams.get('range') || '7d'
   const skipSerp = url.searchParams.get('skipSerp') === 'true'
@@ -35,6 +38,8 @@ export async function GET(request: NextRequest) {
 
 // Generate markdown report for Claude
 export async function POST(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     const { range = '7d', format = 'markdown' } = body

@@ -5,12 +5,15 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { requireStaff } from '@/lib/security/staff'
 
 interface Ctx {
   params: Promise<{ id: string }>
 }
 
-export async function DELETE(_req: NextRequest, ctx: Ctx) {
+export async function DELETE(req: NextRequest, ctx: Ctx) {
+  const denied = await requireStaff(req)
+  if (denied) return denied
   const { id } = await ctx.params
   const { error } = await supabaseAdmin
     .from('serp_keywords')
@@ -21,6 +24,8 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
 }
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
+  const denied = await requireStaff(req)
+  if (denied) return denied
   const { id } = await ctx.params
   const body = await req.json().catch(() => ({}))
   const patch: Record<string, unknown> = {}

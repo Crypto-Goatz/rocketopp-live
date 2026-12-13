@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readSessionFromRequest } from '@/lib/admin/auth'
 import { updateRequest, replyToCrm, type RequestRow } from '@/lib/admin/requests'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic'
  */
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params
-  const worker = req.headers.get('x-cron-secret') && req.headers.get('x-cron-secret') === process.env.CRON_SECRET
+  const worker = safeEqual(req.headers.get('x-cron-secret'), process.env.CRON_SECRET)
   if (!worker && !readSessionFromRequest(req)) return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
   let body: { status?: RequestRow['status']; result?: string; reply?: string }
   try { body = await req.json() } catch { return NextResponse.json({ ok: false, error: 'bad json' }, { status: 400 }) }

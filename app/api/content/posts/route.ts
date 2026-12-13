@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireStaff } from '@/lib/security/staff'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -8,6 +9,8 @@ const supabase = createClient(
 
 // GET - Fetch all posts with stats
 export async function GET(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   try {
     // Fetch posts
     const { data: posts, error } = await supabase
@@ -35,6 +38,8 @@ export async function GET(request: NextRequest) {
 
 // PUT - Update post (publish, schedule)
 export async function PUT(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     const { postId, action, scheduled_at } = body
@@ -82,6 +87,8 @@ export async function PUT(request: NextRequest) {
 
 // DELETE - Delete post
 export async function DELETE(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     const { postId } = body

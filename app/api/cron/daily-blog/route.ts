@@ -6,6 +6,7 @@
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server'
+import { isCronRequest } from '@/lib/security/cron'
 
 export const maxDuration = 60 // Allow up to 60 seconds for AI generation
 export const dynamic = 'force-dynamic'
@@ -15,8 +16,8 @@ export async function GET(request: NextRequest) {
   const authHeader = request.headers.get('authorization')
   const cronSecret = process.env.CRON_SECRET
 
-  // In production, verify the cron secret
-  if (process.env.NODE_ENV === 'production' && authHeader !== `Bearer ${cronSecret}`) {
+  // Only Vercel Cron (Bearer CRON_SECRET); refuses when the secret is not set.
+  if (!isCronRequest(request)) {
     console.log('[Daily Blog Cron] Unauthorized request')
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

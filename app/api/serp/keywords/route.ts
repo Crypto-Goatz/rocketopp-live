@@ -8,8 +8,11 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { requireStaff } from '@/lib/security/staff'
 
 export async function GET(req: NextRequest) {
+  const denied = await requireStaff(req)
+  if (denied) return denied
   const { searchParams } = new URL(req.url)
   const domain = searchParams.get('domain')
   const label = searchParams.get('label')
@@ -26,6 +29,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaff(req)
+  if (denied) return denied
   let body: Record<string, unknown>
   try {
     body = await req.json()

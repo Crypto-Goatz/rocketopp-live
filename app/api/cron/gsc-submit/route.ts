@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { submitSitemap, DEFAULT_SITE, getServiceAccountEmail } from '@/lib/google/search-console'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 export const runtime = 'nodejs'
 
@@ -14,7 +15,7 @@ function authorised(req: NextRequest): boolean {
   const expected = process.env.CRON_SECRET
   if (!expected) return false
   const header = req.headers.get('authorization') || ''
-  return header === `Bearer ${expected}`
+  return safeEqual(header, `Bearer ${expected}`)
 }
 
 async function pingBing(sitemapUrl: string) {

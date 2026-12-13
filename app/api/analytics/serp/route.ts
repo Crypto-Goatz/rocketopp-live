@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { serpApi } from '@/lib/analytics/clients'
+import { requireStaff } from '@/lib/security/staff'
 
 export async function GET(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   const url = new URL(request.url)
   const keyword = url.searchParams.get('keyword')
   const domain = url.searchParams.get('domain') || 'rocketopp.com'
@@ -38,6 +41,8 @@ export async function GET(request: NextRequest) {
 
 // POST endpoint for checking multiple keywords
 export async function POST(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     const { keywords, domain = 'rocketopp.com' } = body

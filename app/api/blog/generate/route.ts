@@ -8,6 +8,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { askAIForJson } from '@/lib/ai-call'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { isCronRequest } from '@/lib/security/cron'
+import { isStaff } from '@/lib/security/staff'
 
 // SEO configuration for optimal content
 const SEO_CONFIG = {
@@ -254,13 +256,10 @@ async function logPipelineRun(
 }
 
 export async function POST(request: NextRequest) {
-  // Verify cron secret or admin auth
-  const authHeader = request.headers.get('authorization')
-  const cronSecret = process.env.CRON_SECRET
-  const isCron = authHeader === `Bearer ${cronSecret}`
-
-  // For non-cron requests, you could add admin auth check here
-  // For now, allow direct calls in development
+  // Only the daily-blog cron (Bearer CRON_SECRET) or a signed-in admin may spend AI here.
+  if (!isCronRequest(request) && !(await isStaff(request))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
 
   try {
     const body: GenerateRequest = await request.json().catch(() => ({}))
@@ -334,7 +333,10 @@ export async function POST(request: NextRequest) {
 }
 
 // GET endpoint for testing/status
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!isCronRequest(request) && !(await isStaff(request))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
   const { data: recentPosts } = await supabaseAdmin
     .from('blog_posts')
     .select('id, title, slug, status, created_at')

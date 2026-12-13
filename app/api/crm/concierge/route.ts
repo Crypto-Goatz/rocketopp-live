@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { handleRequest, replyToCrm } from '@/lib/admin/requests'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
   let body: { secret?: string; message?: string; contactId?: string; conversationId?: string; channel?: 'SMS' | 'Email' | 'Live_Chat'; email?: string }
   try { body = await req.json() } catch { return NextResponse.json({ ok: false, error: 'bad json' }, { status: 400 }) }
   const secret = process.env.CRM_CONCIERGE_SECRET
-  if (!secret || body.secret !== secret) return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
+  if (!secret || !safeEqual(body.secret, secret)) return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
   const message = (body.message || '').trim().slice(0, 4000)
   if (!message || !body.contactId) return NextResponse.json({ ok: false, error: 'message and contactId required' }, { status: 400 })
   try {

@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { submitSitemap, listSitemaps, DEFAULT_SITE, getServiceAccountEmail } from '@/lib/google/search-console'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 export const runtime = 'nodejs'
 
@@ -14,8 +15,8 @@ function authorised(req: NextRequest): boolean {
   const cronExpected = process.env.CRON_SECRET
   const header = req.headers.get('x-admin-token') || new URL(req.url).searchParams.get('token') || ''
   const cronHeader = req.headers.get('authorization') || ''
-  if (adminExpected && header === adminExpected) return true
-  if (cronExpected && cronHeader === `Bearer ${cronExpected}`) return true
+  if (adminExpected && safeEqual(header, adminExpected)) return true
+  if (cronExpected && safeEqual(cronHeader, `Bearer ${cronExpected}`)) return true
   return false
 }
 

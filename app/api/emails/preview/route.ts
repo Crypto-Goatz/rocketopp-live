@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { offerLaunchEmail, offerPromoEmail, renderTemplate } from '@/lib/crm/email-templates'
+import { requireStaff } from '@/lib/security/staff'
 
 /**
  * GET /api/emails/preview?kind=promo|confirmation[&format=source|text][&name=Mike]
@@ -17,9 +18,12 @@ import { offerLaunchEmail, offerPromoEmail, renderTemplate } from '@/lib/crm/ema
  *   &format=text                 the plain-text part
  *   &name=Mike                   preview with a first name merged in
  *
- * Public because this is marketing copy, not customer data.
+ * Staff only (signed /admin session or an admin account): it is internal tooling,
+ * and a public page that echoes ?name= is a branded page anyone can write on.
  */
 export async function GET(req: NextRequest) {
+  const denied = await requireStaff(req)
+  if (denied) return denied
   const kind = (req.nextUrl.searchParams.get('kind') || 'promo').toLowerCase()
   const format = (req.nextUrl.searchParams.get('format') || 'html').toLowerCase()
   const firstName = req.nextUrl.searchParams.get('name') || undefined

@@ -4,17 +4,17 @@
  * Daily Vercel cron — runs every active keyword through SerpAPI and writes
  * a row into serp_rankings. Wired in vercel.json.
  *
- * Auth: Vercel sets `x-vercel-cron: 1` for native cron requests; we also
- * accept a CRON_SECRET bearer for manual triggers.
+ * Auth: Bearer CRON_SECRET only (Vercel Cron sends it on every run).
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { isCronRequest } from '@/lib/security/cron'
 
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET
-  const auth = req.headers.get('authorization') ?? ''
-  const isVercelCron = req.headers.get('x-vercel-cron') === '1'
-  if (!isVercelCron && cronSecret && auth !== `Bearer ${cronSecret}`) {
+  // Vercel Cron sends Authorization: Bearer $CRON_SECRET. `x-vercel-cron` is a
+  // header anyone can send, so it no longer counts.
+  if (!isCronRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

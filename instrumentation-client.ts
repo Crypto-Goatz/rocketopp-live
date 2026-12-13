@@ -12,9 +12,8 @@ import { initBotId } from 'botid/client/core'
  *  - /api/webhooks/*        Stripe and CRM call these server-to-server. There is no
  *                          browser session, so BotID would reject every webhook.
  *  - /api/cron/*            Same: no page session. Vercel cron would be blocked.
- *  - /api/emails/preview    Needs to be openable/fetchable directly.
+ *  - /api/emails/preview    GET, staff only (signed admin session).
  *  - /api/auth/sso/*        Machine-to-machine token exchange between properties.
- *  - /api/0nmcp/mcp         MCP protocol endpoint for AI clients, not a browser.
  *  - sitemap / robots       Must stay crawlable.
  *
  * TESTING CAVEAT: per Vercel's docs, curl against a protected route WILL be blocked
@@ -60,11 +59,25 @@ initBotId({
     { path: '/api/hipaa/magic/send', method: 'POST' },
     { path: '/api/hipaa/coupon/validate', method: 'POST' },
     { path: '/api/hipaa/affiliate/signup', method: 'POST' },
+    { path: '/api/hipaa/affiliate/me', method: 'POST' },
 
     // ── APEX assessment: the analyze/screenshot calls are expensive per request ──
     { path: '/api/apex/lead', method: 'POST' },
     { path: '/api/apex/analyze', method: 'POST' },
     { path: '/api/apex/screenshot', method: 'POST' },
+
+    // ── Paid APIs and AI behind public pages (2026-12-13): each call costs money ──
+    { path: '/api/apex/competitors', method: 'POST' },
+    { path: '/api/apex/chat', method: 'POST' },
+    { path: '/api/assessment/chat', method: 'POST' },
+    { path: '/api/hipaa/chat', method: 'POST' },
+    { path: '/api/sxo-aeo/scan', method: 'POST' },
+    { path: '/api/health-audit', method: 'POST' },
+
+    // ── More lead forms (each writes to the CRM) ──
+    { path: '/api/ai-lead-tools/notify', method: 'POST' },
+    { path: '/api/hq/lead', method: 'POST' },
+    { path: '/api/onboarding/lock-in', method: 'POST' },
 
     // ── Account creation and password reset — classic abuse targets ──
     { path: '/api/auth/register', method: 'POST' },

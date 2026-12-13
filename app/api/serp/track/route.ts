@@ -18,26 +18,26 @@
  * The old loop made fifty paid requests with a 350ms sleep between them. That
  * is why the quota problem disappears rather than moving somewhere else.
  *
- * Auth is unchanged: cron secret, Vercel cron header, or same-origin.
+ * Auth: the cron secret, or a signed-in admin. Headers a caller can set
+ * (x-vercel-cron, Origin) do not count.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
 import { ranksForDomain, NOT_FOUND, type RankSnapshot } from '@/lib/gsc-rank'
+import { isCronRequest } from '@/lib/security/cron'
+import { isStaff } from '@/lib/security/staff'
 
-function isAuthorized(req: NextRequest): boolean {
-  const cronSecret = process.env.CRON_SECRET
-  const headerSecret = req.headers.get('x-cron-secret')
-  if (cronSecret && headerSecret === cronSecret) return true
-  if (req.headers.get('x-vercel-cron') === '1') return true
-  const origin = req.headers.get('origin') ?? ''
-  return origin.endsWith('rocketopp.com') || origin.endsWith('.vercel.app') || origin === ''
+/** The cron hop (x-cron-secret / Bearer CRON_SECRET) or a signed-in admin (the /admin/serp "Run all" button). Origin is not identity. */
+async function isAuthorized(req: NextRequest): Promise<boolean> {
+  if (isCronRequest(req)) return true
+  return isStaff(req)
 }
 
 type Keyword = { id: string; domain: string; query: string }
 
 export async function POST(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAuthorized(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

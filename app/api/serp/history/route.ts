@@ -7,8 +7,11 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
+import { requireStaff } from '@/lib/security/staff'
 
 export async function GET(req: NextRequest) {
+  const denied = await requireStaff(req)
+  if (denied) return denied
   const { searchParams } = new URL(req.url)
   const keywordId = searchParams.get('keywordId')
   const limit = Math.max(1, Math.min(365, parseInt(searchParams.get('limit') ?? '60', 10)))

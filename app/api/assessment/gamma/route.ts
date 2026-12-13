@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import type { AssessmentData, Insight } from '@/lib/assessment/types'
+import { requireStaff } from '@/lib/security/staff'
 
 // Gamma API v1.0 endpoint (GA as of Nov 2025)
 const GAMMA_API_URL = 'https://public-api.gamma.app/v1.0/generations'
@@ -20,6 +21,8 @@ interface GammaRequest {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   try {
     const body: GammaRequest = await request.json()
     const { userName, companyName, assessmentData, insights, collectedData } = body

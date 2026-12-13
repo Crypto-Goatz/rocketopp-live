@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { requireStaff } from '@/lib/security/staff'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -17,6 +18,8 @@ function generateSlug(title: string): string {
 
 // POST - Import posts from CSV data
 export async function POST(request: NextRequest) {
+  const denied = await requireStaff(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     const { posts } = body

@@ -11,6 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { ALL_KINDS, renderTemplate, CRM_TEMPLATE_SLUGS, type FormKind } from '@/lib/crm/email-templates'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 const CRM_API_BASE = 'https://services.leadconnectorhq.com'
 const CRM_API_VERSION = '2021-07-28'
@@ -121,7 +122,7 @@ function authorised(req: NextRequest): boolean {
   const expected = process.env.ADMIN_SYNC_TOKEN
   if (!expected) return false
   const header = req.headers.get('x-admin-token') || ''
-  return header === expected
+  return safeEqual(header, expected)
 }
 
 export async function POST(req: NextRequest) {

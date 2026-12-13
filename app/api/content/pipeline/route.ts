@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/db/supabase'
 import { lunarcrush } from '@/lib/lunarcrush/client'
 import { blogGenerator } from '@/lib/content/blog-generator'
+import { safeEqual } from '@/lib/security/safe-equal'
+import { isCronRequest } from '@/lib/security/cron'
+import { isStaff } from '@/lib/security/staff'
 
 // This can be called via:
 // 1. Manual trigger from admin dashboard
@@ -10,15 +13,19 @@ import { blogGenerator } from '@/lib/content/blog-generator'
 
 const PIPELINE_SECRET = process.env.CONTENT_PIPELINE_SECRET || process.env.SESSION_SECRET
 
+/** The cron hop (Bearer pipeline secret), Vercel Cron itself, or a signed-in admin. Nothing in the body opens this. */
+async function mayRun(request: NextRequest, body: { secret?: unknown }): Promise<boolean> {
+  const authHeader = request.headers.get('authorization') || ''
+  const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : (typeof body.secret === 'string' ? body.secret : '')
+  if (PIPELINE_SECRET && safeEqual(provided, PIPELINE_SECRET)) return true
+  if (isCronRequest(request)) return true
+  return isStaff(request)
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}))
 
-  // Accept dashboard triggers or verify secret
-  const authHeader = request.headers.get('authorization')
-  const providedSecret = authHeader?.replace('Bearer ', '') || body.secret
-  const isDashboardTrigger = body.action === 'generate'
-
-  if (!isDashboardTrigger && providedSecret !== PIPELINE_SECRET) {
+  if (!(await mayRun(request, body))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -204,6 +211,9 @@ export async function POST(request: NextRequest) {
 
 // GET endpoint to check pipeline status
 export async function GET(request: NextRequest) {
+  if (!(await mayRun(request, {}))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
   const url = new URL(request.url)
   const runId = url.searchParams.get('runId')
 

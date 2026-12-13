@@ -1,5 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { isStaff } from '@/lib/security/staff'
+import { isCronRequest } from '@/lib/security/cron'
+import { safeEqual } from '@/lib/security/safe-equal'
 
 interface HealthCheck {
   service: string
@@ -8,7 +11,18 @@ interface HealthCheck {
   latency?: number
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // The full check spends AI and calls Stripe and the CRM with live keys, and
+  // names which secrets are configured. Only staff, the cron secret or
+  // ADMIN_SYNC_TOKEN get it; everyone else gets a liveness answer.
+  const trusted =
+    isCronRequest(request) ||
+    safeEqual(request.headers.get('x-admin-token'), process.env.ADMIN_SYNC_TOKEN) ||
+    (await isStaff(request))
+  if (!trusted) {
+    return NextResponse.json({ status: 'ok', timestamp: new Date().toISOString() })
+  }
+
   const checks: HealthCheck[] = []
   const startTime = Date.now()
 

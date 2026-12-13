@@ -1,22 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { isCronRequest } from '@/lib/security/cron'
 
 // Vercel Cron endpoint
 // Runs daily at 9 AM UTC (configured in vercel.json)
 
 export async function GET(request: NextRequest) {
-  // Verify this is from Vercel Cron
-  const authHeader = request.headers.get('authorization')
-
-  // In production, Vercel Cron sends a specific header
-  // For now, we'll use our pipeline secret
-  const cronSecret = process.env.CRON_SECRET || process.env.CONTENT_PIPELINE_SECRET
-
-  if (authHeader !== `Bearer ${cronSecret}`) {
-    // Allow if coming from Vercel's internal cron
-    const userAgent = request.headers.get('user-agent') || ''
-    if (!userAgent.includes('vercel-cron')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+  // Vercel Cron sends Authorization: Bearer $CRON_SECRET. A User-Agent proves nothing.
+  if (!isCronRequest(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   // Call the main pipeline endpoint
@@ -28,6 +19,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${process.env.CONTENT_PIPELINE_SECRET}`,
+        'x-cron-secret': process.env.CRON_SECRET || '',
       },
       body: JSON.stringify({ source: 'vercel-cron' }),
     })
