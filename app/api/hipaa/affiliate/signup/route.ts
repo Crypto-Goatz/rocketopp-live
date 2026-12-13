@@ -6,7 +6,7 @@
  *   2. Create/find CRM contact in RocketOpp location with affiliate tag
  *   3. Return affiliate slug + portal URL
  *
- * Payouts are wired up later via the /dashboard/affiliate payment form.
+ * Payouts are wired up later via the partner dashboard payment form.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
       existing: true,
       slug: existing.data.slug,
       referralUrl: `https://rocketopp.com/hipaa?ref=${existing.data.slug}`,
-      portalUrl: '/dashboard/affiliate',
+      portalUrl: '/hipaa/affiliate/portal',
     })
   }
 
@@ -170,7 +170,7 @@ export async function POST(req: NextRequest) {
     existing:     false,
     slug:         insert.data.slug,
     referralUrl,
-    portalUrl:    '/dashboard/affiliate',
+    portalUrl:    '/hipaa/affiliate/portal',
     welcomeEmail: emailRes.ok ? 'sent' : `failed:${emailRes.error || ''}`,
   })
 }

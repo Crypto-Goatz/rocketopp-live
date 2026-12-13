@@ -87,7 +87,7 @@ export function AffiliateLanding() {
               <span className="text-[11px] font-bold uppercase tracking-widest text-white/50">HIPAA Partner Program</span>
             </Link>
             <Link
-              href="/dashboard/affiliate"
+              href="/hipaa/affiliate/portal"
               className="text-xs font-semibold text-white/70 hover:text-white"
             >
               Partner dashboard →
@@ -217,7 +217,7 @@ export function AffiliateLanding() {
                 </div>
 
                 <Link
-                  href={`/dashboard/affiliate?email=${encodeURIComponent(form.email)}`}
+                  href={`/hipaa/affiliate/portal?email=${encodeURIComponent(form.email)}`}
                   className="mt-5 inline-flex items-center justify-center gap-2 w-full h-12 rounded-xl bg-white text-black font-bold text-sm hover:bg-white/90"
                 >
                   Open partner dashboard <ArrowRight className="h-4 w-4" />

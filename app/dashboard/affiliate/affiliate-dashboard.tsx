@@ -82,7 +82,7 @@ export function AffiliateDashboard() {
       setPayouts(data.payouts || [])
       setReferralUrl(data.referralUrl)
       // The link key has been swapped for a cookie; keep it out of history.
-      if (k && typeof window !== 'undefined') window.history.replaceState(null, '', '/dashboard/affiliate')
+      if (k && typeof window !== 'undefined') window.history.replaceState(null, '', window.location.pathname)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'lookup_failed')
       setAffiliate(null)

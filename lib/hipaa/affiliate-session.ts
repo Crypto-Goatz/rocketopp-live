@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { NextRequest } from 'next/server'
 
 /**
- * Who is looking at /dashboard/affiliate.
+ * Who is looking at the partner dashboard (/hipaa/affiliate/portal).
  *
  * Knowing an affiliate's email is NOT proof of being them (it used to be the
  * only check, for reading the row and for changing where commissions are paid).
@@ -70,5 +70,5 @@ export const affiliateCookieOptions = {
 }
 
 export function affiliateDashboardLink(email: string): string {
-  return `https://rocketopp.com/dashboard/affiliate?k=${encodeURIComponent(mintAffiliateLinkKey(email))}`
+  return `https://rocketopp.com/hipaa/affiliate/portal?k=${encodeURIComponent(mintAffiliateLinkKey(email))}`
 }
