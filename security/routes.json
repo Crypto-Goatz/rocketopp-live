@@ -33,6 +33,18 @@
     ]
   },
   "routes": {
+    "app/actions/personalization-actions.ts": {
+      "access": "public",
+      "why": "the site's lead form server action: validates first/last name and emails them to Mike's inbox; reads no account"
+    },
+    "app/actions/personalized-content-action.ts": {
+      "access": "public",
+      "why": "the /personalized page's server action: writes marketing copy from the visitor's own form input with the house model; reads no account"
+    },
+    "app/actions/send-email-action.ts": {
+      "access": "public",
+      "why": "contact and assessment form server actions: validate the visitor's own form input and log it; send nothing and read no account"
+    },
     "app/api/0nai/stats/route.ts": {
       "access": "public",
       "why": "Public /0nai traffic dashboard: aggregate counts for rocketopp.com only, answer reused for 30 s."
@@ -207,7 +219,7 @@
     },
     "app/api/auth/login/route.ts": {
       "access": "public",
-      "why": "Password sign-in."
+      "why": "password sign-in form: the submitted password, checked against the stored hash, is the gate"
     },
     "app/api/auth/logout/route.ts": {
       "access": "public",
@@ -339,7 +351,13 @@
     },
     "app/api/hipaa/affiliate/me/route.ts": {
       "access": "user",
-      "why": "The signed-in affiliate's own record (signed link or affiliate session)."
+      "why": "The signed-in affiliate's own record (signed link or affiliate session).",
+      "methods": {
+        "POST": {
+          "access": "public",
+          "why": "affiliate sign-in link request: emails a link only to the address already on file, answers ok either way (no lookup oracle), bots refused"
+        }
+      }
     },
     "app/api/hipaa/affiliate/signup/route.ts": {
       "access": "public",
@@ -499,11 +517,23 @@
     },
     "app/api/skills/[id]/route.ts": {
       "access": "user",
-      "why": "Skill catalog entry; changes need the owning session."
+      "why": "Skill catalog entry; changes need the owning session.",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "a skill definition from the catalogue (name, manifest); per-person installs and their config live in skill_installations, not here"
+        }
+      }
     },
     "app/api/skills/create/route.ts": {
       "access": "user",
-      "why": "Creates a skill; existing slugs are never overwritten."
+      "why": "Creates a skill; existing slugs are never overwritten.",
+      "methods": {
+        "GET": {
+          "access": "public",
+          "why": "the built-in skill templates compiled into the app (names, variables); creates nothing"
+        }
+      }
     },
     "app/api/skills/export/[id]/route.ts": {
       "access": "user",
@@ -564,6 +594,10 @@
     "app/api/webhooks/stripe/route.ts": {
       "access": "signed-webhook",
       "why": "Stripe webhook; signature verified with constructEvent."
+    },
+    "app/hipaa/book-call/route.ts": {
+      "access": "public",
+      "why": "redirects to the fixed HIPAA booking page, passing the order id and topic along; the target host is not caller-controlled"
     }
   }
 }
