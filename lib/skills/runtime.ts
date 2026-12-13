@@ -57,7 +57,7 @@ export async function installSkill(
         user_id: userId,
         skill_id: skillId,
         status: 'installing',
-        permissions_granted: manifest.permissions,
+        permissions_granted: grantablePermissions(manifest.permissions, skill.is_marketplace === true),
         config: options?.config || {},
         environment: {},
       })
@@ -412,7 +412,10 @@ export async function getMarketplaceSkills(options?: {
   }
 
   if (options?.search) {
-    query = query.or(`name.ilike.%${options.search}%,description.ilike.%${options.search}%`)
+    // Letters, digits, spaces and a few safe marks only: commas, dots, parens and
+    // wildcards would change the PostgREST filter itself.
+    const term = String(options.search).replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 80)
+    if (term) query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%`)
   }
 
   query = query.order('downloads', { ascending: false })
@@ -580,4 +583,16 @@ export async function saveOnboardingData(
     console.error('Error saving onboarding data:', err)
     return { success: false, error: err instanceof Error ? err.message : 'Unknown error' }
   }
+}
+
+
+/**
+ * A manifest asks for permissions; it does not get to grant them. Skills that
+ * anyone can import (not marketplace) never receive database, env, exec or cron
+ * access, whatever their manifest says. Marketplace skills are curated.
+ */
+function grantablePermissions(requested: unknown, isMarketplace: boolean): string[] {
+  const list = Array.isArray(requested) ? requested.filter((p): p is string => typeof p === 'string') : []
+  if (isMarketplace) return list
+  return list.filter((p) => !/^(database|env|exec|cron):/.test(p))
 }

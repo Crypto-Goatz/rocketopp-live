@@ -11,6 +11,7 @@ import {
   ImportResult,
   ValidationResult,
 } from './types'
+import { publicFetch } from '@/lib/security/public-url'
 
 /**
  * Import a skill from a package
@@ -107,7 +108,7 @@ export async function importSkill(
  * Fetch package from URL
  */
 async function fetchPackageFromUrl(url: string): Promise<SkillPackage> {
-  const response = await fetch(url)
+  const response = await publicFetch(url)
 
   if (!response.ok) {
     throw new Error(`Failed to fetch package: ${response.status} ${response.statusText}`)
@@ -204,28 +205,13 @@ async function saveSkillToDatabase(
       .single()
 
     if (existing) {
-      // Update existing skill
-      const { error: updateError } = await supabaseAdmin
-        .from('skills')
-        .update({
-          name: manifest.name,
-          description: manifest.description,
-          version: manifest.version,
-          author: manifest.author,
-          icon: manifest.icon,
-          icon_url: manifest.iconUrl,
-          category: manifest.category || 'custom',
-          manifest,
-          source_url: pkg.exportedFrom,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', existing.id)
-
-      if (updateError) {
-        return { success: false, errors: [updateError.message] }
+      // There is no owner on a skill row, so an import must never overwrite one
+      // that already exists — that would let any account replace a marketplace
+      // listing everyone else has installed.
+      return {
+        success: false,
+        errors: [`A skill with the slug "${manifest.slug}" already exists. Use a different slug for your version.`],
       }
-
-      return { success: true, skillId: existing.id, errors: [] }
     }
 
     // Insert new skill

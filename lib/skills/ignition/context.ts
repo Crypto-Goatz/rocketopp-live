@@ -200,17 +200,10 @@ export function evaluateCondition(
       .replace(/onboarding\.(\w+)/g, (_, key) => JSON.stringify(context.onboardingData[key] ?? null))
       .replace(/env\.(\w+)/g, (_, key) => JSON.stringify(context.environment[key] ?? null))
 
-    // Very basic safe eval for simple conditions
-    // Only allows: true, false, null, numbers, strings, &&, ||, !, >, <, >=, <=, ===, !==, .length
-    const safePattern = /^[\s\d\w\.\"\'\[\]&|!><=\(\)null\-]+$/
-    if (!safePattern.test(safeCondition)) {
-      console.warn('Unsafe condition pattern, defaulting to false:', condition)
-      return false
-    }
-
-    // Use Function constructor for controlled evaluation
-    const fn = new Function(`return (${safeCondition})`)
-    return Boolean(fn())
+    // Evaluated by a small parser that only knows literals, comparisons,
+    // && || ! and .length — never by running the text as code, because the
+    // condition comes from a manifest a user can write.
+    return Boolean(evalSimpleExpression(safeCondition))
   } catch (err) {
     console.warn('Error evaluating condition:', condition, err)
     return false
@@ -242,4 +235,73 @@ export function getContextVariable(
   if (key in context.config) return context.config[key]
   if (key in context.environment) return context.environment[key]
   return undefined
+}
+
+
+/* ───────── evalSimpleExpression: a whitelist evaluator for skill conditions ─────────
+ * Grammar:  or := and ('||' and)* ; and := not ('&&' not)* ; not := '!' not | cmp
+ *           cmp := unary (op unary)? ; unary := primary ('.length')?
+ *           primary := string | number | true | false | null | '(' or ')'
+ * Anything else throws, and evaluateCondition turns a throw into false. */
+type Tok = { t: 'lit'; v: unknown } | { t: 'op'; v: string }
+function tokenize(src: string): Tok[] {
+  const out: Tok[] = []
+  const re = /\s*(?:("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*')|(-?\d+(?:\.\d+)?)|(true|false|null)\b|(\.length)\b|(===|!==|==|!=|>=|<=|&&|\|\||[!<>()]))/y
+  let i = 0
+  while (i < src.length) {
+    if (/^\s*$/.test(src.slice(i))) break
+    re.lastIndex = i
+    const m = re.exec(src)
+    if (!m) throw new Error('unsupported token')
+    i = re.lastIndex
+    if (m[1] !== undefined) out.push({ t: 'lit', v: JSON.parse(m[1]) })
+    else if (m[2] !== undefined) out.push({ t: 'lit', v: m[2].slice(1, -1).replace(/\\(.)/g, '$1') })
+    else if (m[3] !== undefined) out.push({ t: 'lit', v: Number(m[3]) })
+    else if (m[4] !== undefined) out.push({ t: 'lit', v: m[4] === 'true' ? true : m[4] === 'false' ? false : null })
+    else if (m[5] !== undefined) out.push({ t: 'op', v: '.length' })
+    else out.push({ t: 'op', v: m[6] })
+  }
+  return out
+}
+export function evalSimpleExpression(src: string): unknown {
+  const toks = tokenize(src)
+  let p = 0
+  const peek = () => toks[p]
+  const isOp = (v: string) => peek()?.t === 'op' && peek()!.v === v
+  const take = (v: string) => { if (!isOp(v)) throw new Error(`expected ${v}`); p++ }
+  function primary(): unknown {
+    const tk = peek()
+    if (!tk) throw new Error('unexpected end')
+    if (tk.t === 'lit') { p++; return tk.v }
+    if (tk.v === '(') { p++; const v = or(); take(')'); return v }
+    throw new Error('unexpected token')
+  }
+  function unary(): unknown {
+    let v = primary()
+    while (isOp('.length')) { p++; v = typeof v === 'string' || Array.isArray(v) ? v.length : undefined }
+    return v
+  }
+  function cmp(): unknown {
+    const a = unary()
+    const tk = peek()
+    if (tk?.t === 'op' && ['===', '!==', '==', '!=', '>=', '<=', '>', '<'].includes(tk.v)) {
+      p++
+      const b = unary()
+      switch (tk.v) {
+        case '===': case '==': return a === b
+        case '!==': case '!=': return a !== b
+        case '>=': return (a as number) >= (b as number)
+        case '<=': return (a as number) <= (b as number)
+        case '>': return (a as number) > (b as number)
+        case '<': return (a as number) < (b as number)
+      }
+    }
+    return a
+  }
+  function not(): unknown { if (isOp('!')) { p++; return !not() } return cmp() }
+  function and(): unknown { let v = not(); while (isOp('&&')) { p++; const r = not(); v = v && r } return v }
+  function or(): unknown { let v = and(); while (isOp('||')) { p++; const r = and(); v = v || r } return v }
+  const result = or()
+  if (p !== toks.length) throw new Error('trailing input')
+  return result
 }

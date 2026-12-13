@@ -7,8 +7,12 @@ import {
   validatePackage,
 } from '@/lib/skills/package'
 
-// Preview/validate an import
+// Preview/validate an import (signed-in accounts only: it fetches a URL server-side)
 export async function GET(request: NextRequest) {
+  const user = await getSession()
+  if (!user) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+  }
   try {
     const url = new URL(request.url)
     const sourceUrl = url.searchParams.get('url')

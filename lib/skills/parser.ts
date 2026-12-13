@@ -3,6 +3,7 @@
 
 import { SkillManifest, OnboardingField, PermissionType, FileMapping, DashboardConfig } from './types'
 import { validatePermissions } from './permissions'
+import { publicFetch } from '@/lib/security/public-url'
 
 export interface ParseResult {
   success: boolean
@@ -220,7 +221,7 @@ function validateHooks(hooks: any): string[] {
  */
 export async function parseManifestFromUrl(url: string): Promise<ParseResult> {
   try {
-    const response = await fetch(url)
+    const response = await publicFetch(url)
 
     if (!response.ok) {
       return {
