@@ -1,0 +1,569 @@
+{
+  "_note": "Who may call each API route, and why. scripts/check-route-auth.mjs fails the deploy when a route is missing here or lacks the check its access needs.",
+  "markers": {
+    "user": [
+      "getSession\\(",
+      "signedInEmail",
+      "readAffiliateSession",
+      "auth\\.getUser\\("
+    ],
+    "admin": [
+      "requireStaff",
+      "isStaff",
+      "readSessionFromRequest",
+      "readSession\\(",
+      "getHqUser",
+      "requireAdmin",
+      "isAdmin"
+    ],
+    "cron-secret": [
+      "isCronRequest",
+      "CRON_SECRET"
+    ],
+    "service-token": [
+      "safeEqual",
+      "timingSafeEqual",
+      "ADMIN_SYNC_TOKEN",
+      "K_LAYER",
+      "PIPELINE_SECRET"
+    ],
+    "signed-webhook": [
+      "constructEvent",
+      "verify[A-Za-z]*Signature"
+    ]
+  },
+  "routes": {
+    "app/api/0nai/stats/route.ts": {
+      "access": "public",
+      "why": "Public /0nai traffic dashboard: aggregate counts for rocketopp.com only, answer reused for 30 s."
+    },
+    "app/api/0nmcp/health/route.ts": {
+      "access": "public",
+      "why": "Status badge on the 0nMCP page; returns three booleans and a version, no data."
+    },
+    "app/api/admin/auth/0n3/callback/route.ts": {
+      "access": "public",
+      "why": "Sign-in callback: state cookie, PKCE verifier and the email allowlist are checked before an admin session is issued."
+    },
+    "app/api/admin/auth/0n3/start/route.ts": {
+      "access": "public",
+      "why": "Starts the 0n3 sign-in (sets state and PKCE cookies); grants nothing by itself."
+    },
+    "app/api/admin/auth/link/route.ts": {
+      "access": "public",
+      "why": "CRM-menu sign-in door: the HMAC link key and the email allowlist are checked before a session is issued."
+    },
+    "app/api/admin/auth/logout/route.ts": {
+      "access": "public",
+      "why": "Clears the admin cookie."
+    },
+    "app/api/admin/check/route.ts": {
+      "access": "admin",
+      "why": "Reports whether the caller is an admin."
+    },
+    "app/api/admin/features/route.ts": {
+      "access": "admin",
+      "why": "Admin feature flags."
+    },
+    "app/api/admin/requests/[id]/route.ts": {
+      "access": "admin|cron-secret",
+      "why": "Admin request update by a signed admin session or the worker with the cron secret."
+    },
+    "app/api/admin/requests/route.ts": {
+      "access": "admin",
+      "why": "Admin request queue (signed admin session)."
+    },
+    "app/api/admin/settings/route.ts": {
+      "access": "admin",
+      "why": "Admin settings."
+    },
+    "app/api/admin/stats/route.ts": {
+      "access": "admin",
+      "why": "Admin stats."
+    },
+    "app/api/admin/sync-email-templates/route.ts": {
+      "access": "service-token",
+      "why": "Template sync with the admin sync token."
+    },
+    "app/api/admin/users/route.ts": {
+      "access": "admin",
+      "why": "User administration."
+    },
+    "app/api/agency/clients/[slug]/route.ts": {
+      "access": "admin",
+      "why": "Agency client detail for staff."
+    },
+    "app/api/agency/dashboard/route.ts": {
+      "access": "admin",
+      "why": "Agency dashboard for staff."
+    },
+    "app/api/agency/projects/route.ts": {
+      "access": "admin",
+      "why": "Agency projects for staff."
+    },
+    "app/api/ai-lead-tools/notify/route.ts": {
+      "access": "public",
+      "why": "Public waitlist form; BotID and the spam gate run before the CRM webhook."
+    },
+    "app/api/ai-readiness/scan/route.ts": {
+      "access": "public",
+      "why": "Public AI-readiness lead magnet; BotID, email/domain validation and the spam gate run before any report."
+    },
+    "app/api/ai/chat/route.ts": {
+      "access": "user",
+      "why": "Signed-in member chat; spends their own fuel."
+    },
+    "app/api/analytics/conversion/route.ts": {
+      "access": "public",
+      "why": "Conversion beacon from site pages; write-only."
+    },
+    "app/api/analytics/ga4/route.ts": {
+      "access": "public",
+      "why": "Returns illustrative demo numbers only; no account data."
+    },
+    "app/api/analytics/leads/route.ts": {
+      "access": "admin",
+      "why": "Lead list for staff."
+    },
+    "app/api/analytics/realtime/route.ts": {
+      "access": "admin",
+      "why": "Live visitors for staff."
+    },
+    "app/api/analytics/report/route.ts": {
+      "access": "admin",
+      "why": "Analytics report for staff."
+    },
+    "app/api/analytics/search-console/route.ts": {
+      "access": "admin",
+      "why": "Search Console view for staff."
+    },
+    "app/api/analytics/serp/route.ts": {
+      "access": "admin",
+      "why": "Search Console rankings for staff."
+    },
+    "app/api/analytics/stats/route.ts": {
+      "access": "admin",
+      "why": "Site analytics for staff."
+    },
+    "app/api/analytics/track/route.ts": {
+      "access": "public",
+      "why": "Page-view beacon from site pages; write-only."
+    },
+    "app/api/apex/analyze/route.ts": {
+      "access": "public",
+      "why": "Public Apex tool; BotID-gated."
+    },
+    "app/api/apex/chat/route.ts": {
+      "access": "public",
+      "why": "Public Apex chat; BotID-gated."
+    },
+    "app/api/apex/competitors/route.ts": {
+      "access": "public",
+      "why": "Public Apex competitor lookup; BotID-gated, validated ZIP, results cached 6 h."
+    },
+    "app/api/apex/lead/route.ts": {
+      "access": "public",
+      "why": "Public Apex lead form; BotID and the spam gate run before the CRM webhook."
+    },
+    "app/api/apex/screenshot/route.ts": {
+      "access": "public",
+      "why": "Public screenshot preview; the third-party screenshot service fetches the page, not this server."
+    },
+    "app/api/assessment/chat/route.ts": {
+      "access": "public",
+      "why": "Public assessment chat; BotID-gated with message count and size limits."
+    },
+    "app/api/assessment/gamma/route.ts": {
+      "access": "admin",
+      "why": "Assessment deck generation for staff."
+    },
+    "app/api/assessment/progress/route.ts": {
+      "access": "public",
+      "why": "Saves a visitor's own partial assessment, keyed by their session id."
+    },
+    "app/api/assessment/submit/route.ts": {
+      "access": "public",
+      "why": "Public assessment form; BotID and the spam score run before the CRM write."
+    },
+    "app/api/auth/forgot-password/route.ts": {
+      "access": "public",
+      "why": "Password reset request; BotID-gated, same answer for every address."
+    },
+    "app/api/auth/google/callback/route.ts": {
+      "access": "public",
+      "why": "Google sign-in callback: state must match the cookie, the Google email must be verified, unverified accounts are not auto-linked."
+    },
+    "app/api/auth/google/connect/callback/route.ts": {
+      "access": "user",
+      "why": "Finishes the Google connection for the signed-in session; nonce cookie must match."
+    },
+    "app/api/auth/google/connect/route.ts": {
+      "access": "user",
+      "why": "Starts a Google data connection for the signed-in member."
+    },
+    "app/api/auth/google/route.ts": {
+      "access": "public",
+      "why": "Starts Google sign-in with a random state cookie."
+    },
+    "app/api/auth/login/route.ts": {
+      "access": "public",
+      "why": "Password sign-in."
+    },
+    "app/api/auth/logout/route.ts": {
+      "access": "public",
+      "why": "Ends the caller's own session."
+    },
+    "app/api/auth/me/route.ts": {
+      "access": "user",
+      "why": "The caller's own account."
+    },
+    "app/api/auth/register/route.ts": {
+      "access": "public",
+      "why": "Account sign-up; BotID and the spam score."
+    },
+    "app/api/auth/reset-password/route.ts": {
+      "access": "public",
+      "why": "Completes a reset with a single-use, expiring token."
+    },
+    "app/api/auth/sso/generate/route.ts": {
+      "access": "user",
+      "why": "One-time product SSO token for the signed-in member."
+    },
+    "app/api/auth/sso/validate/route.ts": {
+      "access": "public",
+      "why": "Product SSO: redeems a one-time, product-bound, 5-minute token."
+    },
+    "app/api/billing/portal/route.ts": {
+      "access": "user",
+      "why": "The member's own Stripe billing portal; return URL kept on this site."
+    },
+    "app/api/blog/generate/route.ts": {
+      "access": "admin|cron-secret",
+      "why": "Blog generation by the scheduled job or staff."
+    },
+    "app/api/calendar/book/route.ts": {
+      "access": "public",
+      "why": "Public booking; BotID or the partner booking key, calendar id from an allowlist."
+    },
+    "app/api/calendar/slots/route.ts": {
+      "access": "public",
+      "why": "Public availability for allowlisted calendars."
+    },
+    "app/api/canny/boards/route.ts": {
+      "access": "user",
+      "why": "Feedback boards for signed-in members."
+    },
+    "app/api/canny/posts/route.ts": {
+      "access": "user",
+      "why": "Feedback posts as the signed-in member."
+    },
+    "app/api/canny/sso/route.ts": {
+      "access": "user",
+      "why": "Feedback SSO token for the signed-in member."
+    },
+    "app/api/contact/submit/route.ts": {
+      "access": "public",
+      "why": "Public contact form; BotID, honeypot and spam score."
+    },
+    "app/api/content/import/route.ts": {
+      "access": "admin",
+      "why": "Blog import for staff."
+    },
+    "app/api/content/pipeline/route.ts": {
+      "access": "admin|cron-secret|service-token",
+      "why": "Content pipeline: pipeline secret, the scheduled job or staff."
+    },
+    "app/api/content/posts/route.ts": {
+      "access": "admin",
+      "why": "Blog post management for staff."
+    },
+    "app/api/crm/concierge/route.ts": {
+      "access": "service-token",
+      "why": "CRM workflow callback carrying the concierge shared secret."
+    },
+    "app/api/cro/track/route.ts": {
+      "access": "public",
+      "why": "CRO event beacon from site pages; write-only."
+    },
+    "app/api/cro9/collect/route.ts": {
+      "access": "public",
+      "why": "CRO9 event beacon from site pages; always written under site_rocketopp."
+    },
+    "app/api/cron/content-pipeline/route.ts": {
+      "access": "cron-secret",
+      "why": "Scheduled job; Authorization: Bearer CRON_SECRET only."
+    },
+    "app/api/cron/daily-blog/route.ts": {
+      "access": "cron-secret",
+      "why": "Scheduled job; Authorization: Bearer CRON_SECRET only."
+    },
+    "app/api/cron/gsc-submit/route.ts": {
+      "access": "cron-secret",
+      "why": "Scheduled job; Authorization: Bearer CRON_SECRET only."
+    },
+    "app/api/cron/serp-track/route.ts": {
+      "access": "cron-secret",
+      "why": "Scheduled job; Authorization: Bearer CRON_SECRET only."
+    },
+    "app/api/emails/preview/route.ts": {
+      "access": "admin",
+      "why": "Email template preview for staff."
+    },
+    "app/api/gsc/queries/route.ts": {
+      "access": "service-token|cron-secret",
+      "why": "Search Console query export with the admin sync token or the cron secret."
+    },
+    "app/api/gsc/submit/route.ts": {
+      "access": "service-token|cron-secret",
+      "why": "Sitemap submission with the admin sync token or the cron secret."
+    },
+    "app/api/gtm/checkout/route.ts": {
+      "access": "public",
+      "why": "Creates a Stripe Checkout session; the price comes from server config."
+    },
+    "app/api/health-audit/route.ts": {
+      "access": "public",
+      "why": "Public stack health check; BotID, public-address check on the target and the spam gate."
+    },
+    "app/api/health/route.ts": {
+      "access": "public",
+      "why": "Liveness answer for anyone; the detailed checks need the cron secret, the admin token or a staff session."
+    },
+    "app/api/hipaa/affiliate/click/route.ts": {
+      "access": "public",
+      "why": "Referral click counter for public referral links."
+    },
+    "app/api/hipaa/affiliate/downloads/[slug]/route.ts": {
+      "access": "public",
+      "why": "Static affiliate marketing kit."
+    },
+    "app/api/hipaa/affiliate/me/route.ts": {
+      "access": "user",
+      "why": "The signed-in affiliate's own record (signed link or affiliate session)."
+    },
+    "app/api/hipaa/affiliate/signup/route.ts": {
+      "access": "public",
+      "why": "Public affiliate sign-up; BotID-gated."
+    },
+    "app/api/hipaa/chat/route.ts": {
+      "access": "public",
+      "why": "Public HIPAA assistant chat; BotID-gated."
+    },
+    "app/api/hipaa/checkout/route.ts": {
+      "access": "public",
+      "why": "Public checkout; promotion codes resolved through Stripe, raw coupons only from an allowlist."
+    },
+    "app/api/hipaa/coupon/validate/route.ts": {
+      "access": "public",
+      "why": "Read-only promotion code lookup; BotID-gated."
+    },
+    "app/api/hipaa/magic/send/route.ts": {
+      "access": "public",
+      "why": "Sign-in email for HIPAA customers; BotID-gated, 0ncore decides whether to send."
+    },
+    "app/api/hipaa/magic/verify/route.ts": {
+      "access": "public",
+      "why": "Redeems a sign-in token; 0ncore validates the token."
+    },
+    "app/api/hipaa/order/route.ts": {
+      "access": "public",
+      "why": "Public HIPAA order intake; BotID-gated with validated fields."
+    },
+    "app/api/hipaa/progress/route.ts": {
+      "access": "public",
+      "why": "Progress read for a running HIPAA scan by its id."
+    },
+    "app/api/hipaa/report/[id]/route.ts": {
+      "access": "public",
+      "why": "Report view: requires the report's view token, which 0ncore checks; no shared secret is attached."
+    },
+    "app/api/hipaa/scan/route.ts": {
+      "access": "public",
+      "why": "Public HIPAA lead-magnet scan."
+    },
+    "app/api/hq/assess/route.ts": {
+      "access": "admin",
+      "why": "HQ site assessment for the HQ owner or admins."
+    },
+    "app/api/hq/lead/route.ts": {
+      "access": "public",
+      "why": "Public HQ lead form; BotID and the spam gate."
+    },
+    "app/api/hq/nova/route.ts": {
+      "access": "admin",
+      "why": "HQ assistant for the HQ owner or admins."
+    },
+    "app/api/hq/page/route.ts": {
+      "access": "admin",
+      "why": "HQ page editor for the HQ owner or admins."
+    },
+    "app/api/hq/theme/route.ts": {
+      "access": "admin",
+      "why": "HQ theme for the HQ owner or admins."
+    },
+    "app/api/k/hipaa/route.ts": {
+      "access": "service-token",
+      "why": "K-layer API: bearer key from the K_LAYER key map."
+    },
+    "app/api/leads/pitch-idea/route.ts": {
+      "access": "public",
+      "why": "Public pitch form; BotID and the spam gate."
+    },
+    "app/api/leads/request-app/route.ts": {
+      "access": "public",
+      "why": "Public app-request form; BotID and the spam gate."
+    },
+    "app/api/leads/route.ts": {
+      "access": "public",
+      "why": "Public lead form; BotID and the spam gate, caller tags and fields bounded."
+    },
+    "app/api/marketplace/checkout/route.ts": {
+      "access": "user",
+      "why": "Checkout for the signed-in member; price from the product row."
+    },
+    "app/api/offer/deposit/route.ts": {
+      "access": "public",
+      "why": "Offer deposit checkout; BotID-gated, fixed price."
+    },
+    "app/api/offer/launch/route.ts": {
+      "access": "public",
+      "why": "Offer launch checkout; BotID-gated, fixed price."
+    },
+    "app/api/offer/route.ts": {
+      "access": "public",
+      "why": "Public offer lead form; BotID-gated."
+    },
+    "app/api/og/route.tsx": {
+      "access": "public",
+      "why": "Open Graph image renderer with length-capped inputs."
+    },
+    "app/api/onboarding/lock-in/route.ts": {
+      "access": "public",
+      "why": "Public onboarding form; BotID and the spam gate run before the CRM webhook."
+    },
+    "app/api/order/deposit/route.ts": {
+      "access": "public",
+      "why": "Order deposit checkout at a fixed price."
+    },
+    "app/api/order/quote/route.ts": {
+      "access": "public",
+      "why": "Public order brief generator; BotID-gated."
+    },
+    "app/api/q60/buy/route.ts": {
+      "access": "public",
+      "why": "Q60 checkout; BotID-gated."
+    },
+    "app/api/q60/lead/route.ts": {
+      "access": "public",
+      "why": "Q60 lead form; BotID-gated."
+    },
+    "app/api/recommend/route.ts": {
+      "access": "public",
+      "why": "Public recommendation tool; BotID-gated."
+    },
+    "app/api/serp/history/route.ts": {
+      "access": "admin",
+      "why": "Keyword ranking history for staff."
+    },
+    "app/api/serp/keywords/[id]/route.ts": {
+      "access": "admin",
+      "why": "Edit or archive a tracked keyword (staff)."
+    },
+    "app/api/serp/keywords/route.ts": {
+      "access": "admin",
+      "why": "Tracked keywords for staff."
+    },
+    "app/api/serp/track/route.ts": {
+      "access": "admin|cron-secret",
+      "why": "Search Console pull by the scheduled job or staff."
+    },
+    "app/api/settings/google-connection/route.ts": {
+      "access": "user",
+      "why": "The member's own Google connection."
+    },
+    "app/api/skills/[id]/execute/route.ts": {
+      "access": "user",
+      "why": "Runs a skill the member installed."
+    },
+    "app/api/skills/[id]/execute/stream/route.ts": {
+      "access": "user",
+      "why": "Runs a skill the member installed (streamed)."
+    },
+    "app/api/skills/[id]/onboarding/route.ts": {
+      "access": "user",
+      "why": "Onboarding for a skill the member installed."
+    },
+    "app/api/skills/[id]/rollback/[logId]/route.ts": {
+      "access": "user",
+      "why": "Rollback within the member's own installation."
+    },
+    "app/api/skills/[id]/route.ts": {
+      "access": "user",
+      "why": "Skill catalog entry; changes need the owning session."
+    },
+    "app/api/skills/create/route.ts": {
+      "access": "user",
+      "why": "Creates a skill; existing slugs are never overwritten."
+    },
+    "app/api/skills/export/[id]/route.ts": {
+      "access": "user",
+      "why": "Exports a catalog skill manifest for a signed-in member."
+    },
+    "app/api/skills/import/route.ts": {
+      "access": "user",
+      "why": "Imports a skill package; public addresses only."
+    },
+    "app/api/skills/install/route.ts": {
+      "access": "user",
+      "why": "Installs a skill for the member; risky permissions are not granted to non-marketplace skills."
+    },
+    "app/api/skills/installed/route.ts": {
+      "access": "user",
+      "why": "The member's own installed skills."
+    },
+    "app/api/skills/marketplace/route.ts": {
+      "access": "public",
+      "why": "Public skill catalog listing; search term sanitized."
+    },
+    "app/api/store/checkout/route.ts": {
+      "access": "public",
+      "why": "Store checkout; prices derived on the server."
+    },
+    "app/api/store/deposit/route.ts": {
+      "access": "public",
+      "why": "Store deposit; prices derived on the server."
+    },
+    "app/api/support/route.ts": {
+      "access": "user",
+      "why": "Support ticket from the signed-in member, filed under their account email."
+    },
+    "app/api/sxo-aeo/scan/route.ts": {
+      "access": "public",
+      "why": "Public SXO/AEO scan; BotID-gated, only public addresses are fetched."
+    },
+    "app/api/upload/logo/route.ts": {
+      "access": "user",
+      "why": "The member's own logo upload (PNG/JPG/WebP)."
+    },
+    "app/api/user/company/route.ts": {
+      "access": "user",
+      "why": "The member's own company profile."
+    },
+    "app/api/user/products/route.ts": {
+      "access": "user",
+      "why": "The member's own products."
+    },
+    "app/api/user/profile/route.ts": {
+      "access": "user",
+      "why": "The member's own profile."
+    },
+    "app/api/webhooks/stripe-store/route.ts": {
+      "access": "signed-webhook",
+      "why": "Store Stripe webhook; signature verified with constructEvent."
+    },
+    "app/api/webhooks/stripe/route.ts": {
+      "access": "signed-webhook",
+      "why": "Stripe webhook; signature verified with constructEvent."
+    }
+  }
+}

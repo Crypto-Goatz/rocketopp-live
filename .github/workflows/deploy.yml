@@ -39,6 +39,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Every API route declares its access
+        # security/routes.json lists who may call each API route; this fails the
+        # deploy when a route is missing there or lacks the check its access needs.
+        run: node scripts/check-route-auth.mjs
+
       - name: Enable corepack (pnpm support)
         # Repo has pnpm-lock.yaml so Vercel CLI invokes pnpm during build.
         #
