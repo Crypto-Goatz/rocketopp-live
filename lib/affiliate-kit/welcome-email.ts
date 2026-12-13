@@ -4,6 +4,8 @@
  * /conversations/messages endpoint so we don't need a separate ESP key.
  */
 
+import { escapeHtml } from '@/lib/security/html'
+import { affiliateDashboardLink } from '@/lib/hipaa/affiliate-session'
 interface EmailInput {
   firstName: string
   email: string
@@ -19,8 +21,9 @@ const CARD  = '#0e1014'
 const TEXT  = 'rgba(255,255,255,0.92)'
 const MUTED = 'rgba(255,255,255,0.6)'
 
-export function buildAffiliateWelcomeHtml({ firstName, slug, referralUrl }: EmailInput): string {
-  const portalUrl = 'https://rocketopp.com/dashboard/affiliate'
+export function buildAffiliateWelcomeHtml({ firstName, email, slug, referralUrl }: EmailInput): string {
+  // Signed link: opening it is what proves the reader owns this address.
+  const portalUrl = escapeHtml(affiliateDashboardLink(email))
   const kitNprm   = `https://rocketopp.com/api/hipaa/affiliate/downloads/nprm-onepager?ref=${encodeURIComponent(slug)}`
   const kitTier1  = `https://rocketopp.com/api/hipaa/affiliate/downloads/tier1-explainer?ref=${encodeURIComponent(slug)}`
   const kitLi     = `https://rocketopp.com/api/hipaa/affiliate/downloads/linkedin-posts?ref=${encodeURIComponent(slug)}`
@@ -32,7 +35,7 @@ export function buildAffiliateWelcomeHtml({ firstName, slug, referralUrl }: Emai
   <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:${CARD};border-radius:16px;border:1px solid rgba(255,255,255,0.08);overflow:hidden">
     <tr><td style="padding:32px 32px 8px">
       <div style="font-family:monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:${BRAND};margin-bottom:14px">— RocketOpp · HIPAA Partner</div>
-      <h1 style="margin:0 0 12px;font-size:28px;line-height:1.15;font-weight:800;color:#fff">You're in, ${firstName}.</h1>
+      <h1 style="margin:0 0 12px;font-size:28px;line-height:1.15;font-weight:800;color:#fff">You're in, ${escapeHtml(firstName)}.</h1>
       <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:${MUTED}">
         Welcome aboard the HIPAA Partner Program. Your unique referral link is below — anyone who lands on /hipaa with this URL and buys gets tracked to you for 60 days. 30% commission on every paid tier.
       </p>
@@ -41,8 +44,8 @@ export function buildAffiliateWelcomeHtml({ firstName, slug, referralUrl }: Emai
       <table width="100%" cellpadding="0" cellspacing="0" style="background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.30);border-radius:12px">
         <tr><td style="padding:18px 20px">
           <div style="font-family:monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#34d399;margin-bottom:6px">— Your referral link</div>
-          <div style="font-family:monospace;font-size:14px;color:#fff;word-break:break-all">${referralUrl}</div>
-          <div style="font-family:monospace;font-size:11px;color:${MUTED};margin-top:8px">code: <strong style="color:${BRAND}">${slug}</strong></div>
+          <div style="font-family:monospace;font-size:14px;color:#fff;word-break:break-all">${escapeHtml(referralUrl)}</div>
+          <div style="font-family:monospace;font-size:11px;color:${MUTED};margin-top:8px">code: <strong style="color:${BRAND}">${escapeHtml(slug)}</strong></div>
         </td></tr>
       </table>
     </td></tr>
@@ -70,7 +73,7 @@ export function buildAffiliateWelcomeHtml({ firstName, slug, referralUrl }: Emai
 </body></html>`
 }
 
-export function buildAffiliateWelcomeText({ firstName, slug, referralUrl }: EmailInput): string {
+export function buildAffiliateWelcomeText({ firstName, email, slug, referralUrl }: EmailInput): string {
   return `Welcome to the RocketOpp HIPAA Partner Program, ${firstName}.
 
 Your referral link:
@@ -80,8 +83,8 @@ Your code: ${slug}
 
 Anyone who lands on /hipaa with this URL and buys gets tracked to you for 60 days. 30% commission on every paid tier.
 
-Open your partner dashboard:
-  https://rocketopp.com/dashboard/affiliate
+Open your partner dashboard (this link signs you in; it works for 7 days):
+  ${affiliateDashboardLink(email)}
 
 Marketing kit:
   - NPRM one-pager:    https://rocketopp.com/api/hipaa/affiliate/downloads/nprm-onepager?ref=${slug}
@@ -100,8 +103,25 @@ Commissions clear a 14-day chargeback window then auto-pay on the 1st via ACH or
  */
 export async function sendAffiliateWelcomeEmail(input: EmailInput): Promise<{ ok: boolean; error?: string }> {
   if (!input.contactId) return { ok: false, error: 'no_crm_contact_id' }
-  const html = buildAffiliateWelcomeHtml(input)
-  const subject = `You're in — your HIPAA Partner referral link`
+  return sendCrmEmail(input.contactId, `You're in — your HIPAA Partner referral link`, buildAffiliateWelcomeHtml(input), buildAffiliateWelcomeText(input))
+}
+
+/** "Email me my dashboard link" — goes only to the address on the affiliate row. */
+export async function sendAffiliateSignInEmail(input: { email: string; firstName: string | null; contactId: string | null }): Promise<{ ok: boolean; error?: string }> {
+  if (!input.contactId) return { ok: false, error: 'no_crm_contact_id' }
+  const link = affiliateDashboardLink(input.email)
+  const name = input.firstName ? ` ${input.firstName}` : ''
+  const html = `<!doctype html><html><body style="margin:0;padding:32px 16px;background:${BG};font-family:'Inter',Arial,sans-serif;color:${TEXT}">
+<div style="max-width:560px;margin:0 auto;background:${CARD};border-radius:16px;border:1px solid rgba(255,255,255,0.08);padding:32px">
+  <h1 style="margin:0 0 12px;font-size:22px;color:#fff">Your partner dashboard${escapeHtml(name)}</h1>
+  <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:${MUTED}">Someone asked to open the HIPAA Partner dashboard for this email address. The button signs you in and works for 7 days. If it was not you, ignore this email.</p>
+  <a href="${escapeHtml(link)}" style="display:inline-block;background:${BRAND};color:#0a0a0a;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;font-size:14px">Open partner dashboard →</a>
+</div></body></html>`
+  const text = `Someone asked to open the HIPAA Partner dashboard for this email address.\n\nThis link signs you in and works for 7 days:\n${link}\n\nIf it was not you, ignore this email.\n\n— RocketOpp`
+  return sendCrmEmail(input.contactId, 'Your HIPAA Partner dashboard link', html, text)
+}
+
+async function sendCrmEmail(contactId: string, subject: string, html: string, text: string): Promise<{ ok: boolean; error?: string }> {
   const fromEmail = process.env.CRM_FROM_EMAIL || 'noreply@rocketopp.com'
 
   const url = 'https://services.leadconnectorhq.com/conversations/messages'
@@ -118,11 +138,11 @@ export async function sendAffiliateWelcomeEmail(input: EmailInput): Promise<{ ok
       },
       body: JSON.stringify({
         type:        'Email',
-        contactId:   input.contactId,
+        contactId,
         subject,
         html,
         emailFrom:   fromEmail,
-        message:     buildAffiliateWelcomeText(input),
+        message:     text,
       }),
     })
     if (!res.ok) {

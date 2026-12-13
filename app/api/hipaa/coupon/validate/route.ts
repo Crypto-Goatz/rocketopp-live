@@ -18,6 +18,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { rejectBots } from '@/lib/security/bot'
+import { isPublicCouponId } from '@/lib/hipaa/coupons'
 
 interface Body { code?: string; baseAmountCents?: number }
 
@@ -62,24 +64,27 @@ function preview(d: DiscountInfo, baseCents: number): { finalCents: number; savi
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const body = await req.json().catch(() => ({})) as Body
   const code = (body.code || '').trim()
   if (!code) return NextResponse.json({ ok: false, error: 'code required' }, { status: 400 })
 
   let discount: DiscountInfo | null = null
 
-  // 1. Try as a coupon ID directly (e.g. "LAUNCH25").
+  // 1. A promotion code (case-sensitive lookup, expand the coupon).
   try {
-    const c = await stripe.coupons.retrieve(code)
-    if (c) discount = info(c)
+    const list = await stripe.promotionCodes.list({ code, active: true, limit: 1, expand: ['data.coupon'] })
+    const promo = list.data[0] as (typeof list.data[0] & { coupon?: { id: string; name?: string | null; percent_off?: number | null; amount_off?: number | null; currency?: string | null; valid?: boolean; duration?: string | null; redeem_by?: number | null; times_redeemed?: number | null; max_redemptions?: number | null } }) | undefined
+    if (promo?.coupon) discount = info(promo.coupon)
   } catch { /* fall through */ }
 
-  // 2. Try as a promotion code (case-sensitive lookup, expand the coupon).
-  if (!discount) {
+  // 2. A coupon id — only the public ones (lib/hipaa/coupons.ts). Any other id
+  //    answers exactly like a code that does not exist.
+  if (!discount && isPublicCouponId(code)) {
     try {
-      const list = await stripe.promotionCodes.list({ code, active: true, limit: 1, expand: ['data.coupon'] })
-      const promo = list.data[0] as (typeof list.data[0] & { coupon?: { id: string; name?: string | null; percent_off?: number | null; amount_off?: number | null; currency?: string | null; valid?: boolean; duration?: string | null; redeem_by?: number | null; times_redeemed?: number | null; max_redemptions?: number | null } }) | undefined
-      if (promo?.coupon) discount = info(promo.coupon)
+      const c = await stripe.coupons.retrieve(code)
+      if (c) discount = info(c)
     } catch { /* fall through */ }
   }
 

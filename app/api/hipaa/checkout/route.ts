@@ -16,6 +16,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { isPublicCouponId } from '@/lib/hipaa/coupons'
+import { rejectBots } from '@/lib/security/bot'
 
 const PRICES: Record<string, string | undefined> = {
   // New 4-tier catalog (matches /shop slugs)
@@ -38,6 +40,8 @@ const TIER_LABELS: Record<string, string> = {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   try {
     const { scanType, email, publicUrl, dashboardUrl, entityType, state, couponCode, affiliateRef } = await req.json()
 
@@ -56,23 +60,23 @@ export async function POST(req: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://rocketopp.com'
     const tierLabel = TIER_LABELS[scanType] || scanType
 
-    // Resolve coupon (if provided) — accept the coupon ID directly or a
-    // promotion-code string. We look it up so an invalid code fails fast.
-    let discounts: { coupon: string }[] | undefined = undefined
+    // Resolve the code: a promotion code first (Stripe then enforces its own
+    // restrictions), else a coupon id that is on the public list.
+    let discounts: Array<{ promotion_code: string } | { coupon: string }> | undefined = undefined
     let couponApplied: string | undefined
     if (typeof couponCode === 'string' && couponCode.trim()) {
       const code = couponCode.trim()
       try {
-        const coupon = await stripe.coupons.retrieve(code).catch(() => null)
-        if (coupon?.valid) {
-          discounts = [{ coupon: coupon.id }]
-          couponApplied = coupon.id
-        } else {
-          const promos = await stripe.promotionCodes.list({ code, active: true, limit: 1, expand: ['data.coupon'] })
-          const promo = promos.data[0] as (typeof promos.data[0] & { coupon?: { id: string; valid?: boolean } }) | undefined
-          if (promo?.coupon?.valid) {
-            discounts = [{ coupon: promo.coupon.id }]
-            couponApplied = promo.coupon.id
+        const promos = await stripe.promotionCodes.list({ code, active: true, limit: 1 })
+        const promo = promos.data[0]
+        if (promo) {
+          discounts = [{ promotion_code: promo.id }]
+          couponApplied = promo.id
+        } else if (isPublicCouponId(code)) {
+          const coupon = await stripe.coupons.retrieve(code).catch(() => null)
+          if (coupon?.valid) {
+            discounts = [{ coupon: coupon.id }]
+            couponApplied = coupon.id
           }
         }
       } catch { /* fall through — invalid codes are silently ignored */ }

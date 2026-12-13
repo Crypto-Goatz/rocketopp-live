@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from "next/server"
 import { askHipaa } from "@/lib/hipaa/ask"
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = "nodejs"
 export const maxDuration = 30
@@ -35,6 +36,8 @@ function allowIp(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const ip = clientIp(req)
   if (!allowIp(ip)) {
     return NextResponse.json(

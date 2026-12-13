@@ -14,6 +14,7 @@ import { supabaseAdmin } from '@/lib/db/supabase'
 import { crmPost } from '@/lib/crm/client'
 import { sendAffiliateWelcomeEmail } from '@/lib/affiliate-kit/welcome-email'
 import { notifyFormSubmission } from '@/lib/crm/notify'
+import { rejectBots } from '@/lib/security/bot'
 
 export const runtime = 'nodejs'
 
@@ -43,6 +44,8 @@ async function ensureUniqueSlug(first: string, last: string): Promise<string> {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = await rejectBots()
+  if (blocked) return blocked
   const body = await req.json().catch(() => ({})) as {
     firstName?: string
     lastName?: string

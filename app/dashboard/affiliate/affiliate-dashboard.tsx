@@ -3,7 +3,8 @@
 /**
  * HIPAA Partner Dashboard
  *
- *   - Lookup by email (lightweight claim) — matches the email used at signup.
+ *   - Sign-in is a signed link emailed to the affiliate's own address (welcome
+ *     email, or "email me my link" below). Typing an email no longer opens it.
  *   - Shows referral link, click/conversion stats, downloads, and payout info.
  *   - Payout form updates hipaa_affiliates.payout_* columns via PUT.
  */
@@ -56,30 +57,32 @@ interface PayoutRow {
 
 export function AffiliateDashboard() {
   const params = useSearchParams()
-  const initialEmail = params.get('email') || ''
+  const linkKey = params.get('k') || ''
 
-  const [email, setEmail] = useState(initialEmail)
-  const [claimedEmail, setClaimedEmail] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState(params.get('email') || '')
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [linkSent, setLinkSent] = useState(false)
   const [affiliate, setAffiliate] = useState<Affiliate | null>(null)
   const [clicks, setClicks] = useState<ClickRow[]>([])
   const [payouts, setPayouts] = useState<PayoutRow[]>([])
   const [referralUrl, setReferralUrl] = useState('')
   const [copied, setCopied] = useState(false)
 
-  const load = useCallback(async (targetEmail: string) => {
+  const load = useCallback(async (k?: string) => {
     setLoading(true)
     setError(null)
     try {
-      const r = await fetch(`/api/hipaa/affiliate/me?email=${encodeURIComponent(targetEmail)}`)
+      const r = await fetch(`/api/hipaa/affiliate/me${k ? `?k=${encodeURIComponent(k)}` : ''}`, { cache: 'no-store' })
       const data = await r.json()
+      if (r.status === 401) { setAffiliate(null); return }
       if (!r.ok) throw new Error(data?.error || 'lookup_failed')
       setAffiliate(data.affiliate)
       setClicks(data.clicks || [])
       setPayouts(data.payouts || [])
       setReferralUrl(data.referralUrl)
-      setClaimedEmail(targetEmail)
+      // The link key has been swapped for a cookie; keep it out of history.
+      if (k && typeof window !== 'undefined') window.history.replaceState(null, '', '/dashboard/affiliate')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'lookup_failed')
       setAffiliate(null)
@@ -89,8 +92,29 @@ export function AffiliateDashboard() {
   }, [])
 
   useEffect(() => {
-    if (initialEmail) void load(initialEmail)
-  }, [initialEmail, load])
+    void load(linkKey || undefined)
+  }, [linkKey, load])
+
+  async function sendLink(target: string) {
+    setLoading(true)
+    setError(null)
+    try {
+      const r = await fetch('/api/hipaa/affiliate/me', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: target }),
+      })
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}))
+        throw new Error(data?.error || 'send_failed')
+      }
+      setLinkSent(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'send_failed')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   async function copyLink() {
     if (!referralUrl) return
@@ -107,10 +131,15 @@ export function AffiliateDashboard() {
             <Lock className="h-4 w-4" /> Partner Dashboard
           </div>
           <h1 className="text-2xl font-bold mb-2">Open your partner dashboard</h1>
-          <p className="text-sm text-white/55 mb-6">Enter the email you signed up with to view your link, clicks, and payouts.</p>
+          <p className="text-sm text-white/55 mb-6">Enter the email you signed up with. We will email you a link that opens your dashboard.</p>
 
+          {linkSent ? (
+            <div className="text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-3">
+              If that email has a partner account, a sign-in link is on its way. It works for 7 days.
+            </div>
+          ) : (
           <form
-            onSubmit={(e) => { e.preventDefault(); if (email) void load(email.trim().toLowerCase()) }}
+            onSubmit={(e) => { e.preventDefault(); if (email) void sendLink(email.trim().toLowerCase()) }}
             className="space-y-3"
           >
             <input
@@ -126,7 +155,7 @@ export function AffiliateDashboard() {
               disabled={loading}
               className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 text-black font-bold text-sm disabled:opacity-50"
             >
-              {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Looking up…</> : <>Open dashboard <ArrowRight className="h-4 w-4" /></>}
+              {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> One moment…</> : <>Email me my link <ArrowRight className="h-4 w-4" /></>}
             </button>
             {error && (
               <div className="text-[12px] font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
@@ -137,6 +166,7 @@ export function AffiliateDashboard() {
               </div>
             )}
           </form>
+          )}
         </div>
       </div>
     )
@@ -194,7 +224,7 @@ export function AffiliateDashboard() {
 
       {/* Payment info + Downloads */}
       <div className="grid md:grid-cols-2 gap-5">
-        <PayoutForm affiliate={affiliate} email={claimedEmail} onSaved={() => void load(claimedEmail)} />
+        <PayoutForm affiliate={affiliate} email={affiliate.email} onSaved={() => void load()} />
         <Downloads referralUrl={referralUrl} />
       </div>
 
@@ -289,7 +319,6 @@ function PayoutForm({ affiliate, email, onSaved }: { affiliate: Affiliate; email
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email,
           payoutMethod,
           payoutEmail,
           payoutDetails: payoutMethod === 'ach'
