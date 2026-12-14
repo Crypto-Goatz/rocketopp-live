@@ -32,6 +32,8 @@ const PAGES: Array<{ path: string; priority: number; freq: Freq }> = [
   { path: '/ai-assessment',                                      priority: 0.90, freq: 'monthly' },
   { path: '/pitch-idea',                                         priority: 0.90, freq: 'weekly' },
   { path: '/request-app',                                        priority: 0.90, freq: 'weekly' },
+  { path: '/ai-lead-tools',                                      priority: 0.85, freq: 'weekly' },
+  { path: '/apex',                                               priority: 0.80, freq: 'monthly' },
   { path: '/q60-for-sale',                                       priority: 0.70, freq: 'weekly' },
 
   // Tier 3 — service pages (deep SEO landing pages)
