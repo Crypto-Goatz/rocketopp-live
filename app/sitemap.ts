@@ -117,16 +117,6 @@ async function dynamicProducts(): Promise<MetadataRoute.Sitemap> {
 // (2026-12-13: Search Console counted them as not indexed). Kept as a function so the caller is unchanged.
 async function dynamicCategories(): Promise<MetadataRoute.Sitemap> {
   return []
-  try {
-    const { data } = await supabaseAdmin.from('marketplace_categories').select('slug')
-    if (!data) return []
-    return data.map((c) => ({
-      url: `${BASE}/marketplace?category=${c.slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as Freq,
-      priority: 0.70,
-    }))
-  } catch { return [] }
 }
 
 async function dynamicBlog(): Promise<MetadataRoute.Sitemap> {
