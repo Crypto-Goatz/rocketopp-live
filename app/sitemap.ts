@@ -66,7 +66,6 @@ const PAGES: Array<{ path: string; priority: number; freq: Freq }> = [
   { path: '/web-design',                                         priority: 0.95, freq: 'weekly' },
 
   // Tier 2b — the one published offer
-  { path: '/497-website',                                        priority: 1.00, freq: 'weekly' },
 
   // Tier 3c — AEO cluster (per-builder comparisons appended below)
   { path: '/build-a-website-with-ai',                            priority: 0.95, freq: 'monthly' },
@@ -84,7 +83,6 @@ const PAGES: Array<{ path: string; priority: number; freq: Freq }> = [
   { path: '/contact',                                            priority: 0.85, freq: 'monthly' },
   { path: '/consultation',                                       priority: 0.75, freq: 'monthly' },
   { path: '/experience',                                         priority: 0.65, freq: 'monthly' },
-  { path: '/personalized',                                       priority: 0.65, freq: 'monthly' },
   { path: '/ai-for-business',                                    priority: 0.80, freq: 'monthly' },
   { path: '/ai-solution',                                        priority: 0.75, freq: 'monthly' },
 
@@ -95,8 +93,6 @@ const PAGES: Array<{ path: string; priority: number; freq: Freq }> = [
   { path: '/blog',                                               priority: 0.85, freq: 'daily' },
 
   // Tier 8 — utility (indexable, low priority)
-  { path: '/login',                                              priority: 0.40, freq: 'yearly' },
-  { path: '/register',                                           priority: 0.50, freq: 'yearly' },
   { path: '/privacy',                                            priority: 0.30, freq: 'yearly' },
   { path: '/terms',                                              priority: 0.30, freq: 'yearly' },
 ]
@@ -117,7 +113,10 @@ async function dynamicProducts(): Promise<MetadataRoute.Sitemap> {
   } catch { return [] }
 }
 
+// Category filters are one page (/marketplace?category=x) whose canonical is /marketplace, so they are not listed
+// (2026-12-13: Search Console counted them as not indexed). Kept as a function so the caller is unchanged.
 async function dynamicCategories(): Promise<MetadataRoute.Sitemap> {
+  return []
   try {
     const { data } = await supabaseAdmin.from('marketplace_categories').select('slug')
     if (!data) return []

@@ -32,8 +32,10 @@ export const metadata: Metadata = {
   creator: "RocketOpp",
   publisher: "RocketOpp",
   metadataBase: new URL("https://rocketopp.com"),
+  // Each page points at ITSELF ('./' resolves against the page's own path, Next resolve-url.js). This read
+  // "https://rocketopp.com" until 2026-12-13, which told Google 32 pages were copies of the homepage.
   alternates: {
-    canonical: "https://rocketopp.com",
+    canonical: "./",
   },
   icons: {
     icon: [
